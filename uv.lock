@@ -192,6 +192,7 @@ source = { editable = "." }
 dependencies = [
     { name = "click" },
     { name = "pydantic" },
+    { name = "requests" },
     { name = "tiktoken" },
 ]
 
@@ -205,6 +206,7 @@ dev = [
 requires-dist = [
     { name = "click", specifier = ">=8.0" },
     { name = "pydantic", specifier = ">=2.0" },
+    { name = "requests", specifier = ">=2.0" },
     { name = "tiktoken", specifier = ">=0.7" },
 ]
 

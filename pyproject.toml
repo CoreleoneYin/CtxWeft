@@ -8,6 +8,7 @@ dependencies = [
     "pydantic>=2.0",
     "click>=8.0",
     "tiktoken>=0.7",
+    "requests>=2.0",
 ]
 
 [project.scripts]

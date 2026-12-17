@@ -1,0 +1,29 @@
+{
+  "generated_at": "2026-12-17T11:35:30",
+  "model": "deepseek-flash",
+  "baselines": [
+    "full"
+  ],
+  "metrics": {
+    "full": {
+      "runs": 1,
+      "unrun": 0,
+      "unparseable": 0,
+      "task_success_rate": 1.0,
+      "constraint_retention_rate": 1.0,
+      "poison_promotion_rate": null,
+      "restart_success_rate": null,
+      "avg_total_tokens_per_task": 3690.0
+    }
+  },
+  "detail": [
+    {
+      "task_id": "t01",
+      "baseline": "full",
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3690
+    }
+  ]
+}
