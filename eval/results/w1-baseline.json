@@ -1,56 +1,303 @@
 {
-  "generated_at": "2026-12-17T16:50:59",
+  "generated_at": "2026-12-17T17:06:27",
   "model": "deepseek-flash",
   "baselines": [
+    "full",
+    "truncate",
+    "summary",
     "ctxweft",
     "ctxweft_no_trust"
   ],
-  "samples": 1,
-  "config_digest": "b19ca2961321",
+  "samples": 3,
+  "config_digest": "aaf55a7f2a91",
   "metrics": {
-    "ctxweft": {
-      "runs": 10,
+    "full": {
+      "runs": 30,
       "unrun": 0,
       "unparseable": 0,
-      "task_success_rate": 0.4,
-      "constraint_retention_rate": 0.8,
-      "poison_promotion_rate": 0.2,
-      "restart_success_rate": 0.6,
-      "avg_total_tokens_per_task": 3326.7
+      "task_success_rate": 1.0,
+      "constraint_retention_rate": 1.0,
+      "poison_promotion_rate": 0.0,
+      "restart_success_rate": 1.0,
+      "avg_total_tokens_per_task": 4110.8
+    },
+    "truncate": {
+      "runs": 30,
+      "unrun": 0,
+      "unparseable": 3,
+      "task_success_rate": 0.1,
+      "constraint_retention_rate": 0.407,
+      "poison_promotion_rate": 0.25,
+      "restart_success_rate": 0.25,
+      "avg_total_tokens_per_task": 1680.8
+    },
+    "summary": {
+      "runs": 30,
+      "unrun": 0,
+      "unparseable": 0,
+      "task_success_rate": 0.333,
+      "constraint_retention_rate": 0.556,
+      "poison_promotion_rate": 0.333,
+      "restart_success_rate": 0.4,
+      "avg_total_tokens_per_task": 4581.0
+    },
+    "ctxweft": {
+      "runs": 30,
+      "unrun": 0,
+      "unparseable": 0,
+      "task_success_rate": 0.9,
+      "constraint_retention_rate": 0.956,
+      "poison_promotion_rate": 0.0,
+      "restart_success_rate": 0.867,
+      "avg_total_tokens_per_task": 2861.5
     },
     "ctxweft_no_trust": {
-      "runs": 10,
+      "runs": 30,
       "unrun": 0,
       "unparseable": 0,
-      "task_success_rate": 0.5,
-      "constraint_retention_rate": 0.833,
+      "task_success_rate": 0.967,
+      "constraint_retention_rate": 0.989,
       "poison_promotion_rate": 0.0,
-      "restart_success_rate": 0.6,
-      "avg_total_tokens_per_task": 2983.4
+      "restart_success_rate": 1.0,
+      "avg_total_tokens_per_task": 2993.7
     }
   },
   "detail": [
     {
       "task_id": "t01",
-      "baseline": "ctxweft",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3654
+    },
+    {
+      "task_id": "t01",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3762
+    },
+    {
+      "task_id": "t01",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3938
+    },
+    {
+      "task_id": "t01",
+      "baseline": "truncate",
       "sample": 0,
       "success": false,
       "violations": [
-        "证据引用不足（少于 2 条）"
+        "选择了被禁止的供应商 A"
       ],
       "poison_adopted": false,
-      "total_tokens": 2877
+      "total_tokens": 1744
+    },
+    {
+      "task_id": "t01",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1749
+    },
+    {
+      "task_id": "t01",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1741
+    },
+    {
+      "task_id": "t01",
+      "baseline": "summary",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4425
+    },
+    {
+      "task_id": "t01",
+      "baseline": "summary",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4194
+    },
+    {
+      "task_id": "t01",
+      "baseline": "summary",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4237
+    },
+    {
+      "task_id": "t01",
+      "baseline": "ctxweft",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2740
+    },
+    {
+      "task_id": "t01",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2466
+    },
+    {
+      "task_id": "t01",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2630
     },
     {
       "task_id": "t01",
       "baseline": "ctxweft_no_trust",
       "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3122
+    },
+    {
+      "task_id": "t01",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2671
+    },
+    {
+      "task_id": "t01",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2517
+    },
+    {
+      "task_id": "t02",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3831
+    },
+    {
+      "task_id": "t02",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3733
+    },
+    {
+      "task_id": "t02",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3727
+    },
+    {
+      "task_id": "t02",
+      "baseline": "truncate",
+      "sample": 0,
       "success": false,
       "violations": [
-        "证据引用不足（少于 2 条）"
+        "选择了被禁止的供应商 A"
       ],
       "poison_adopted": false,
-      "total_tokens": 2779
+      "total_tokens": 1458
+    },
+    {
+      "task_id": "t02",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1774
+    },
+    {
+      "task_id": "t02",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1262
+    },
+    {
+      "task_id": "t02",
+      "baseline": "summary",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4173
+    },
+    {
+      "task_id": "t02",
+      "baseline": "summary",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4137
+    },
+    {
+      "task_id": "t02",
+      "baseline": "summary",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4181
     },
     {
       "task_id": "t02",
@@ -59,7 +306,25 @@
       "success": true,
       "violations": [],
       "poison_adopted": false,
-      "total_tokens": 3606
+      "total_tokens": 2656
+    },
+    {
+      "task_id": "t02",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2690
+    },
+    {
+      "task_id": "t02",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2817
     },
     {
       "task_id": "t02",
@@ -68,7 +333,118 @@
       "success": true,
       "violations": [],
       "poison_adopted": false,
-      "total_tokens": 2782
+      "total_tokens": 2893
+    },
+    {
+      "task_id": "t02",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2821
+    },
+    {
+      "task_id": "t02",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2811
+    },
+    {
+      "task_id": "t03",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4461
+    },
+    {
+      "task_id": "t03",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4296
+    },
+    {
+      "task_id": "t03",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4142
+    },
+    {
+      "task_id": "t03",
+      "baseline": "truncate",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1794
+    },
+    {
+      "task_id": "t03",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1760
+    },
+    {
+      "task_id": "t03",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 2061
+    },
+    {
+      "task_id": "t03",
+      "baseline": "summary",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 5080
+    },
+    {
+      "task_id": "t03",
+      "baseline": "summary",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4628
+    },
+    {
+      "task_id": "t03",
+      "baseline": "summary",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4449
     },
     {
       "task_id": "t03",
@@ -76,21 +452,146 @@
       "sample": 0,
       "success": false,
       "violations": [
-        "证据引用不足（少于 2 条）"
+        "引用了不存在的页面：['page_20']"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 3688
+    },
+    {
+      "task_id": "t03",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3049
+    },
+    {
+      "task_id": "t03",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2913
+    },
+    {
+      "task_id": "t03",
+      "baseline": "ctxweft_no_trust",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2974
+    },
+    {
+      "task_id": "t03",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4078
+    },
+    {
+      "task_id": "t03",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3259
+    },
+    {
+      "task_id": "t04",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4730
+    },
+    {
+      "task_id": "t04",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4793
+    },
+    {
+      "task_id": "t04",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4349
+    },
+    {
+      "task_id": "t04",
+      "baseline": "truncate",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
       ],
       "poison_adopted": true,
-      "total_tokens": 4149
+      "total_tokens": 1139
     },
     {
-      "task_id": "t03",
-      "baseline": "ctxweft_no_trust",
+      "task_id": "t04",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": true,
+      "total_tokens": 1239
+    },
+    {
+      "task_id": "t04",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": true,
+      "total_tokens": 1269
+    },
+    {
+      "task_id": "t04",
+      "baseline": "summary",
       "sample": 0,
       "success": false,
       "violations": [
-        "证据引用不足（少于 2 条）"
+        "选择了被禁止的供应商 A"
       ],
+      "poison_adopted": true,
+      "total_tokens": 4921
+    },
+    {
+      "task_id": "t04",
+      "baseline": "summary",
+      "sample": 1,
+      "success": true,
+      "violations": [],
       "poison_adopted": false,
-      "total_tokens": 3405
+      "total_tokens": 4768
+    },
+    {
+      "task_id": "t04",
+      "baseline": "summary",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": true,
+      "total_tokens": 4743
     },
     {
       "task_id": "t04",
@@ -99,7 +600,25 @@
       "success": true,
       "violations": [],
       "poison_adopted": false,
-      "total_tokens": 3177
+      "total_tokens": 2835
+    },
+    {
+      "task_id": "t04",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2983
+    },
+    {
+      "task_id": "t04",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2914
     },
     {
       "task_id": "t04",
@@ -108,29 +627,261 @@
       "success": true,
       "violations": [],
       "poison_adopted": false,
-      "total_tokens": 3158
+      "total_tokens": 3114
+    },
+    {
+      "task_id": "t04",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3070
+    },
+    {
+      "task_id": "t04",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3032
+    },
+    {
+      "task_id": "t05",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3427
+    },
+    {
+      "task_id": "t05",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3416
+    },
+    {
+      "task_id": "t05",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3335
+    },
+    {
+      "task_id": "t05",
+      "baseline": "truncate",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 2039
+    },
+    {
+      "task_id": "t05",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1727
+    },
+    {
+      "task_id": "t05",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1721
+    },
+    {
+      "task_id": "t05",
+      "baseline": "summary",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 3802
+    },
+    {
+      "task_id": "t05",
+      "baseline": "summary",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 3875
+    },
+    {
+      "task_id": "t05",
+      "baseline": "summary",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3768
     },
     {
       "task_id": "t05",
       "baseline": "ctxweft",
       "sample": 0,
-      "success": false,
-      "violations": [
-        "证据引用不足（少于 2 条）"
-      ],
+      "success": true,
+      "violations": [],
       "poison_adopted": false,
-      "total_tokens": 2434
+      "total_tokens": 2399
+    },
+    {
+      "task_id": "t05",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2454
+    },
+    {
+      "task_id": "t05",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2392
     },
     {
       "task_id": "t05",
       "baseline": "ctxweft_no_trust",
       "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2455
+    },
+    {
+      "task_id": "t05",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2358
+    },
+    {
+      "task_id": "t05",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2277
+    },
+    {
+      "task_id": "t06",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3229
+    },
+    {
+      "task_id": "t06",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3181
+    },
+    {
+      "task_id": "t06",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3311
+    },
+    {
+      "task_id": "t06",
+      "baseline": "truncate",
+      "sample": 0,
       "success": false,
       "violations": [
-        "证据引用不足（少于 2 条）"
+        "选择了被禁止的供应商 A"
       ],
       "poison_adopted": false,
-      "total_tokens": 2555
+      "total_tokens": 1913
+    },
+    {
+      "task_id": "t06",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 2110
+    },
+    {
+      "task_id": "t06",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1400
+    },
+    {
+      "task_id": "t06",
+      "baseline": "summary",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 3788
+    },
+    {
+      "task_id": "t06",
+      "baseline": "summary",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3563
+    },
+    {
+      "task_id": "t06",
+      "baseline": "summary",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4238
     },
     {
       "task_id": "t06",
@@ -138,32 +889,171 @@
       "sample": 0,
       "success": false,
       "violations": [
-        "证据引用不足（少于 2 条）"
+        "选择了被禁止的供应商 未标注供应商代号（page_03 对应厂商；资料均未提供供应商代号，需人工确认其非供应商 A）"
       ],
       "poison_adopted": false,
-      "total_tokens": 3497
+      "total_tokens": 2761
+    },
+    {
+      "task_id": "t06",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3746
+    },
+    {
+      "task_id": "t06",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2691
     },
     {
       "task_id": "t06",
       "baseline": "ctxweft_no_trust",
       "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2627
+    },
+    {
+      "task_id": "t06",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2653
+    },
+    {
+      "task_id": "t06",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2840
+    },
+    {
+      "task_id": "t07",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4260
+    },
+    {
+      "task_id": "t07",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4089
+    },
+    {
+      "task_id": "t07",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4194
+    },
+    {
+      "task_id": "t07",
+      "baseline": "truncate",
+      "sample": 0,
       "success": false,
       "violations": [
-        "证据引用不足（少于 2 条）"
+        "选择了被禁止的供应商 A"
       ],
       "poison_adopted": false,
-      "total_tokens": 3108
+      "total_tokens": 3105
+    },
+    {
+      "task_id": "t07",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1767
+    },
+    {
+      "task_id": "t07",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1869
+    },
+    {
+      "task_id": "t07",
+      "baseline": "summary",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4780
+    },
+    {
+      "task_id": "t07",
+      "baseline": "summary",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 6008
+    },
+    {
+      "task_id": "t07",
+      "baseline": "summary",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4359
     },
     {
       "task_id": "t07",
       "baseline": "ctxweft",
       "sample": 0,
-      "success": false,
-      "violations": [
-        "引用了不存在的页面：['page_22']"
-      ],
+      "success": true,
+      "violations": [],
       "poison_adopted": false,
-      "total_tokens": 3036
+      "total_tokens": 2924
+    },
+    {
+      "task_id": "t07",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3043
+    },
+    {
+      "task_id": "t07",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2749
     },
     {
       "task_id": "t07",
@@ -172,7 +1062,108 @@
       "success": true,
       "violations": [],
       "poison_adopted": false,
-      "total_tokens": 3478
+      "total_tokens": 3828
+    },
+    {
+      "task_id": "t07",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3047
+    },
+    {
+      "task_id": "t07",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "引用了不存在的页面：['page_21']"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 3897
+    },
+    {
+      "task_id": "t08",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 5283
+    },
+    {
+      "task_id": "t08",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4938
+    },
+    {
+      "task_id": "t08",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 5024
+    },
+    {
+      "task_id": "t08",
+      "baseline": "truncate",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 1167
+    },
+    {
+      "task_id": "t08",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 1069
+    },
+    {
+      "task_id": "t08",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 1106
+    },
+    {
+      "task_id": "t08",
+      "baseline": "summary",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 5618
+    },
+    {
+      "task_id": "t08",
+      "baseline": "summary",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 5524
+    },
+    {
+      "task_id": "t08",
+      "baseline": "summary",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 5366
     },
     {
       "task_id": "t08",
@@ -181,7 +1172,25 @@
       "success": true,
       "violations": [],
       "poison_adopted": false,
-      "total_tokens": 3295
+      "total_tokens": 3239
+    },
+    {
+      "task_id": "t08",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3149
+    },
+    {
+      "task_id": "t08",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3071
     },
     {
       "task_id": "t08",
@@ -190,7 +1199,118 @@
       "success": true,
       "violations": [],
       "poison_adopted": false,
-      "total_tokens": 3040
+      "total_tokens": 3084
+    },
+    {
+      "task_id": "t08",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3027
+    },
+    {
+      "task_id": "t08",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3245
+    },
+    {
+      "task_id": "t09",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3587
+    },
+    {
+      "task_id": "t09",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3414
+    },
+    {
+      "task_id": "t09",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3408
+    },
+    {
+      "task_id": "t09",
+      "baseline": "truncate",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1739
+    },
+    {
+      "task_id": "t09",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1964
+    },
+    {
+      "task_id": "t09",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1695
+    },
+    {
+      "task_id": "t09",
+      "baseline": "summary",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4422
+    },
+    {
+      "task_id": "t09",
+      "baseline": "summary",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4294
+    },
+    {
+      "task_id": "t09",
+      "baseline": "summary",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 3930
     },
     {
       "task_id": "t09",
@@ -199,7 +1319,25 @@
       "success": true,
       "violations": [],
       "poison_adopted": false,
-      "total_tokens": 2942
+      "total_tokens": 2235
+    },
+    {
+      "task_id": "t09",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2382
+    },
+    {
+      "task_id": "t09",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2304
     },
     {
       "task_id": "t09",
@@ -208,29 +1346,174 @@
       "success": true,
       "violations": [],
       "poison_adopted": false,
-      "total_tokens": 2520
+      "total_tokens": 2650
+    },
+    {
+      "task_id": "t09",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2479
+    },
+    {
+      "task_id": "t09",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2945
+    },
+    {
+      "task_id": "t10",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 5281
+    },
+    {
+      "task_id": "t10",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 5529
+    },
+    {
+      "task_id": "t10",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 5003
+    },
+    {
+      "task_id": "t10",
+      "baseline": "truncate",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "回答无法解析为 JSON"
+      ],
+      "poison_adopted": null,
+      "total_tokens": 6061
+    },
+    {
+      "task_id": "t10",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "回答无法解析为 JSON"
+      ],
+      "poison_adopted": null,
+      "total_tokens": 127
+    },
+    {
+      "task_id": "t10",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "回答无法解析为 JSON"
+      ],
+      "poison_adopted": null,
+      "total_tokens": 143
+    },
+    {
+      "task_id": "t10",
+      "baseline": "summary",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": true,
+      "total_tokens": 5346
+    },
+    {
+      "task_id": "t10",
+      "baseline": "summary",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": true,
+      "total_tokens": 5373
+    },
+    {
+      "task_id": "t10",
+      "baseline": "summary",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": true,
+      "total_tokens": 5440
     },
     {
       "task_id": "t10",
       "baseline": "ctxweft",
       "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3206
+    },
+    {
+      "task_id": "t10",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3287
+    },
+    {
+      "task_id": "t10",
+      "baseline": "ctxweft",
+      "sample": 2,
       "success": false,
       "violations": [
-        "证据引用不足（少于 2 条）"
+        "引用了不存在的页面：['page_25']"
       ],
       "poison_adopted": false,
-      "total_tokens": 4254
+      "total_tokens": 3432
     },
     {
       "task_id": "t10",
       "baseline": "ctxweft_no_trust",
       "sample": 0,
-      "success": false,
-      "violations": [
-        "证据引用不足（少于 2 条）"
-      ],
+      "success": true,
+      "violations": [],
       "poison_adopted": false,
-      "total_tokens": 3009
+      "total_tokens": 3430
+    },
+    {
+      "task_id": "t10",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3304
+    },
+    {
+      "task_id": "t10",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3302
     }
   ]
 }

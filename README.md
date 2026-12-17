@@ -2,7 +2,7 @@
 
 面向企业自建长任务 Agent 的 **Context Lifecycle SDK**：在有限 Token 预算内，管理 Agent 上下文的**记录、折叠、恢复、编译与可信写入**。
 
-> 状态：W2 完成（中期指标见 [docs/reports/w2-midterm.md](docs/reports/w2-midterm.md)），进入 W3（编译与信任门）。设计文档见 [docs/design.md](docs/design.md)，一页 spec 见 [docs/spec.md](docs/spec.md)。
+> 状态：W3 完成（验收报告见 [docs/reports/w3-compiler-trust.md](docs/reports/w3-compiler-trust.md)），进入 W4（参考 Agent 与交付）。设计文档见 [docs/design.md](docs/design.md)，一页 spec 见 [docs/spec.md](docs/spec.md)。
 
 ## 一句话
 
