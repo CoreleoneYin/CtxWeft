@@ -74,7 +74,39 @@ Top-K 检索不考虑整 prompt 的 token 分配与顺序；约束被挤出，�
 
 **差异化表述**：这些项目主要围绕长期记忆的提取、存储、召回和 Agent 状态管理；CtxWeft 聚焦于**上下文数据的生命周期治理、预算编译、可恢复视图、有信任边界的内容晋升**。
 
-> W0 工作项：精读 Folio / FoldAgent 后，本表将补充“核心机制 / 借鉴点 / 差异边界”三列（见 docs/papers/）。
+### 3.1 Folio 精读摘要（arXiv 2611.16627）
+
+| 维度 | 内容 |
+|---|---|
+| 核心机制 | 执行期记录三层链接视图（L1 模型顺带写的轮次笔记 / L2 运行时写的事件清单 / L3 原始记录）；折叠 = **程序化视图选择**（无模型调用、不重写）；每个调用一个 handle（如 `t3.12`）跨层跨折叠稳定；折叠触发对 landing point `S=B+L+D` 显式定价 |
+| 恢复 | handle + 三操作：scan（有界页读取）/ ctx（文件全文计算）/ dossier（发现跨折叠持久化）；可恢复契约三条：retention / resolution / exact read |
+| 结果 | 75 LOCA-bench 任务 66/75；模型自写压缩 54；Claude Code 59 / Codex 57 / SoL-Pi 49；成本 1/2.4，折叠中位 0.6s |
+| 安全视角 | 模型自写的压缩摘要是对自身未来上下文的写入通道；Folio 的 L2/L3 运行时写入，折叠内容非模型撰写 |
+| 局限 | 单一 benchmark + 单一 backbone；未测折叠后 prefix-cache 命中率 |
+
+**借鉴点**：handle 贯穿分辨率层级（对齐 handle/expand）；折叠=选已有视图、永不重写（对齐 Immutable Store + Derived View）；landing point 定价（对齐 Budget Compiler 的 pinned 溢出预算）；运行时写视图的安全论据（Trust Gate 的 provenance 依据）。
+**差异边界**：Folio 面向 coding agent 事件日志；CtxWeft 是 typed unit 通用 SDK，补类型治理、优先级/pinned、预算贪心排序、Manifest 审计、信任门。
+
+### 3.2 FoldAgent 精读摘要（arXiv 2510.11967）
+
+| 维度 | 内容 |
+|---|---|
+| 核心机制 | Context-Folding：`branch` / `return` 两个工具调用；分支内做子任务，`return` 时折叠中间步骤只留简洁摘要，KV-cache 回滚到分支点；规划-执行框架 |
+| 训练 | FoldGRPO 端到端 RL：Unfolded Token Penalty / Out-scope Penalty / Failure Penalty + 二元结果奖励 |
+| 结果 | Deep Research / SWE-Bench：与 ReAct 持平或更优且 active context 小 10x；>90% 压缩（主轨迹 47k→8k） |
+| 局限 | 折叠行为训练进模型（需 RL 训练专属模型）；折叠粒度只有子任务分支一种 |
+
+**借鉴点**：子任务边界折叠（fold 触发参考）；分支只留结果（对应 decision / negative_result unit 语义）。
+**差异边界**：FoldAgent 改变模型，CtxWeft 是模型无关 SDK/harness 层（规则 + Policy）；FoldAgent 无 pinned、无 trust gate、无 manifest、无多分辨率视图。
+
+### 3.3 其他关联工作（顺带记录）
+
+- **AgentFold**（阿里，arXiv 2510.24699，未开源）：每步折叠指令双尺度（粒度浓缩/深度整合），SFT + 拒绝采样；100 轮后约 7k tokens。
+- **SoL-Pi**：大工具输出归档到稳定 handle，缓存成本驱动压缩决策。
+- **LCM**：模型写摘要构成 DAG，叶子指向原始消息。
+- **Context Is Inventory**：会话级 rent-or-buy（restart）成本模型。
+
+> 详细笔记见 [docs/papers/folio.md](papers/folio.md) 与 [docs/papers/foldagent.md](papers/foldagent.md)。
 
 ---
 
