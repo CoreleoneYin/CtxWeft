@@ -124,7 +124,8 @@ class Store:
             "INSERT INTO events(kind, payload, created_at) VALUES(?,?,?)",
             (kind, json.dumps(payload, ensure_ascii=False), _iso(utcnow())),
         )
-        return int(cur.lastrowid)
+        assert cur.lastrowid is not None
+        return cur.lastrowid
 
     # -- 内容 -------------------------------------------------------------
 
