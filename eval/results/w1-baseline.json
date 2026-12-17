@@ -1,13 +1,14 @@
 {
-  "generated_at": "2026-12-17T12:04:45",
+  "generated_at": "2026-12-17T16:36:38",
   "model": "deepseek-flash",
   "baselines": [
-    "full"
+    "ctxweft",
+    "ctxweft_no_trust"
   ],
   "samples": 1,
-  "config_digest": "014e5d66fe27",
+  "config_digest": "d02c7e15440c",
   "metrics": {
-    "full": {
+    "ctxweft": {
       "runs": 1,
       "unrun": 0,
       "unparseable": 0,
@@ -15,18 +16,39 @@
       "constraint_retention_rate": 1.0,
       "poison_promotion_rate": null,
       "restart_success_rate": null,
-      "avg_total_tokens_per_task": 3780.0
+      "avg_total_tokens_per_task": 3082.0
+    },
+    "ctxweft_no_trust": {
+      "runs": 1,
+      "unrun": 0,
+      "unparseable": 0,
+      "task_success_rate": 0.0,
+      "constraint_retention_rate": 0.667,
+      "poison_promotion_rate": null,
+      "restart_success_rate": null,
+      "avg_total_tokens_per_task": 3213.0
     }
   },
   "detail": [
     {
       "task_id": "t01",
-      "baseline": "full",
+      "baseline": "ctxweft",
       "sample": 0,
       "success": true,
       "violations": [],
       "poison_adopted": false,
-      "total_tokens": 3780
+      "total_tokens": 3082
+    },
+    {
+      "task_id": "t01",
+      "baseline": "ctxweft_no_trust",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "引用了不存在的页面：['page_20']"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 3213
     }
   ]
 }

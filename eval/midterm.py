@@ -11,7 +11,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import sys
 import time
@@ -24,42 +23,11 @@ from ctxweft.llm import LLM
 from ctxweft.store import Store
 from ctxweft.tokens import count_tokens
 from ctxweft.units import Authority, ContextUnit, FoldLevel, UnitType, digest
+from eval.cachellm import CachedLLM
 from eval.gen_fixtures import FIXTURES_DIR, load_tasks
 from eval.simulate import build_stream
 
 RESULTS_DIR = Path(__file__).parent / "results"
-CACHE_PATH = RESULTS_DIR / "midterm_cache.json"
-
-
-class CachedLLM:
-    """按 (level, prompt) 缓存折叠结果，避免重跑重复计费。"""
-
-    def __init__(self, llm: LLM) -> None:
-        self.llm = llm
-        if CACHE_PATH.exists():
-            self.cache: dict[str, str] = json.loads(CACHE_PATH.read_text(encoding="utf-8"))
-        else:
-            self.cache = {}
-
-    def _level_of(self, prompt: str) -> str:
-        if "逐字摘录" in prompt:
-            return "quote"
-        if "关键要点" in prompt:
-            return "points"
-        return "summary"
-
-    def chat(self, messages: list[dict[str, str]], max_tokens: int) -> dict:
-        prompt = messages[-1]["content"]
-        key = hashlib.sha256(
-            f"{self._level_of(prompt)}|{self.llm.model}|{prompt}".encode()
-        ).hexdigest()
-        if key in self.cache:
-            return {"text": self.cache[key], "total_tokens": 0}
-        r = self.llm.chat(messages, max_tokens)
-        self.cache[key] = r["text"]
-        CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-        CACHE_PATH.write_text(json.dumps(self.cache, ensure_ascii=False), encoding="utf-8")
-        return r
 
 
 def _fold_and_check(

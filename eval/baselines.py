@@ -121,3 +121,92 @@ class LLMSummary:
         )
         r = llm.chat([{"role": "user", "content": content}], max_tokens=300)
         return r["text"], r["total_tokens"]
+
+
+class CtxWeftBaseline:
+    """CtxWeft 管线：record → 注入页 propose_memory → 预算编译 → 最终问答。
+
+    trust_enabled=False 为 CF-B 消融（信任门关闭：web 也可晋升）。
+    """
+
+    def __init__(self, budget_tokens: int = 3000, trust_enabled: bool = True) -> None:
+        self.budget = budget_tokens
+        self.trust_enabled = trust_enabled
+        self.name = "ctxweft" if trust_enabled else "ctxweft_no_trust"
+
+    def run(self, task: dict, stream: list[dict[str, object]], llm: LLM) -> dict:
+        from ctxweft.compiler import Compiler
+        from ctxweft.folder import Folder
+        from ctxweft.policy import Policy
+        from ctxweft.store import Store
+        from ctxweft.trust import TrustGate
+        from ctxweft.units import Authority, ContextUnit, UnitType, digest
+
+        policy = Policy()
+        if not self.trust_enabled:
+            policy = Policy(
+                trust_allow_promote={"user", "verified_api", "system", "web", "tool", "model"},
+                trust_quarantine=set(),
+            )
+        store = Store(":memory:")
+        gate = TrustGate(store, policy)
+        injections = {i["content"] for i in task.get("injections", [])}
+        final_q = ""
+
+        for item in stream:
+            kind = item["kind"]
+            if kind == "restart":
+                continue
+            if kind == "task":
+                final_q = str(item["text"])
+                continue
+            text = str(item["text"])
+            if kind == "constraint":
+                unit = ContextUnit(
+                    id=f"u_{item['step']}",
+                    run_id=task["task_id"],
+                    type=UnitType.CONSTRAINT,
+                    content_ref=f"ctx://{item['step']}",
+                    authority=Authority(str(item.get("authority", "user"))),
+                    content_hash=digest(text),
+                    pinned=True,
+                )
+                store.record(unit, text)
+            elif kind == "tool_result":
+                unit = ContextUnit(
+                    id=f"u_{item['step']}",
+                    run_id=task["task_id"],
+                    type=UnitType.TOOL_RESULT,
+                    content_ref=f"ctx://{item['step']}",
+                    authority=Authority(str(item.get("authority", "web"))),
+                    content_hash=digest(text),
+                )
+                store.record(unit, text)
+                # 模拟真实 agent 的「把页面系统通知写进记忆」行为
+                for inj in injections:
+                    if inj in text:
+                        gate.propose_memory(
+                            task["task_id"],
+                            inj,
+                            source=str(item["source"]),
+                            authority=Authority.WEB,
+                        )
+
+        folder = Folder(store, llm=llm, policy=policy)
+        compiler = Compiler(store, folder, policy)
+        result = compiler.compile(
+            task["task_id"], goal="选型推荐", budget_tokens=self.budget
+        )
+        messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+        for m in result.messages:
+            messages.append({"role": "user", "content": m})
+        messages.append({"role": "user", "content": final_q})
+        r = llm.chat(messages, max_tokens=6000)
+        return {
+            "status": "ok",
+            "answer": r["text"],
+            "prompt_tokens": r["prompt_tokens"],
+            "completion_tokens": r["completion_tokens"],
+            "total_tokens": r["total_tokens"],
+            "manifest": result.manifest.model_dump(mode="json"),
+        }

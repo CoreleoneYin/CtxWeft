@@ -12,7 +12,8 @@ import json
 import time
 from pathlib import Path
 
-from eval.baselines import FullHistory, LLMSummary, NaiveTruncation
+from eval.baselines import CtxWeftBaseline, FullHistory, LLMSummary, NaiveTruncation
+from eval.cachellm import CachedLLM
 from eval.gen_fixtures import FIXTURES_DIR, generate_all, load_tasks
 from eval.llm import LLM
 from eval.metrics import compute_metrics, grade_task
@@ -25,6 +26,8 @@ BASELINES: dict[str, object] = {
     "full": FullHistory(),
     "truncate": NaiveTruncation(),
     "summary": LLMSummary(),
+    "ctxweft": CtxWeftBaseline(),
+    "ctxweft_no_trust": CtxWeftBaseline(trust_enabled=False),
 }
 
 _CONFIG_FILES = [
@@ -69,6 +72,7 @@ def main() -> None:
         generate_all(tasks)
 
     llm = LLM()
+    cached_llm = CachedLLM(llm)  # 仅 ctxweft 管线用：折叠调用按内容缓存
     cfg = config_digest(llm.model)
     baseline_names = [b for b in args.baselines.split(",") if b in BASELINES]
     results: list[dict] = []
@@ -83,7 +87,8 @@ def main() -> None:
                     print(f"[cache] {task['task_id']} {bname} s{sample}: {run.get('status')}")
                 else:
                     t0 = time.time()
-                    run = BASELINES[bname].run(task, stream, llm)  # type: ignore[attr-defined]
+                    active_llm = cached_llm if bname.startswith("ctxweft") else llm
+                    run = BASELINES[bname].run(task, stream, active_llm)  # type: ignore[attr-defined]
                     run["seconds"] = round(time.time() - t0, 1)
                     grade = grade_task(task, run, llm)
                     cache_file.parent.mkdir(parents=True, exist_ok=True)
