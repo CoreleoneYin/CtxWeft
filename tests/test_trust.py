@@ -50,6 +50,7 @@ def test_supersedes_old_memory(tmp_path):
         old = g.propose_memory(
             "r", "供应商地址：北京市海淀区", source="user", authority=Authority.USER
         )
+        assert old.unit is not None
         new = g.propose_memory(
             "r",
             "供应商地址：上海市浦东新区",

@@ -87,11 +87,12 @@ class TrustGate:
         unit: ContextUnit | None = None
         if status in ("accepted", "quarantined"):
             content_hash = digest(content)
+            hex_part = content_hash.split(":", 1)[1]
             unit = ContextUnit(
-                id=f"mem_{run_id}_{content_hash[:8]}",
+                id=f"mem_{run_id}_{hex_part[:8]}",
                 run_id=run_id,
                 type=unit_type,
-                content_ref=f"ctx://mem/{content_hash[:12]}",
+                content_ref=f"ctx://mem/{hex_part[:12]}",
                 source_ref=source,
                 authority=authority,
                 content_hash=content_hash,
