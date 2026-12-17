@@ -247,6 +247,54 @@ class Store:
         ).fetchall()
         return [_unit_from_row(r) for r in rows]
 
+    def list_active_units(self, run_id: str, at: datetime | None = None) -> list[ContextUnit]:
+        """当前有效且可参与编译的 unit（ACTIVE 且处于有效窗口）。"""
+        at = at or utcnow()
+        return [
+            u
+            for u in self.list_units(run_id)
+            if u.status is UnitStatus.ACTIVE and u.is_valid_at(at)
+        ]
+
+    def expire(self, unit_id: str) -> ContextUnit:
+        """手动过期：status=EXPIRED 且 valid_until=now（事件留痕）。"""
+        if self.get_unit(unit_id) is None:
+            raise KeyError(f"unknown unit: {unit_id}")
+        try:
+            self._conn.execute("BEGIN")
+            self._append_event("expire", {"unit_id": unit_id})
+            self._conn.execute(
+                "UPDATE units SET status=?, valid_until=? WHERE id=?",
+                (UnitStatus.EXPIRED.value, _iso(utcnow()), unit_id),
+            )
+            self._conn.commit()
+        except Exception:
+            self._conn.rollback()
+            raise
+        unit = self.get_unit(unit_id)
+        assert unit is not None
+        return unit
+
+    def supersede(self, unit_id: str, by_unit_id: str | None = None) -> ContextUnit:
+        """标记被取代（status=SUPERSEDED，事件留痕）。"""
+        if self.get_unit(unit_id) is None:
+            raise KeyError(f"unknown unit: {unit_id}")
+        try:
+            self._conn.execute("BEGIN")
+            self._append_event(
+                "supersede", {"unit_id": unit_id, "by_unit_id": by_unit_id}
+            )
+            self._conn.execute(
+                "UPDATE units SET status=? WHERE id=?", (UnitStatus.SUPERSEDED.value, unit_id)
+            )
+            self._conn.commit()
+        except Exception:
+            self._conn.rollback()
+            raise
+        unit = self.get_unit(unit_id)
+        assert unit is not None
+        return unit
+
     # -- source -----------------------------------------------------------
 
     def save_source(self, source: Source) -> None:
