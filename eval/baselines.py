@@ -82,7 +82,7 @@ class NaiveTruncation:
 class LLMSummary:
     name = "summary"
 
-    def __init__(self, window_tokens: int = 4000) -> None:
+    def __init__(self, window_tokens: int = 3000) -> None:
         self.window = window_tokens
 
     def run(self, task: dict, stream: list[dict[str, object]], llm: LLM) -> dict:
@@ -115,8 +115,9 @@ class LLMSummary:
         return out
 
     def _summarize(self, head: list[dict[str, object]], llm: LLM) -> tuple[str, int]:
-        content = "请总结以下历史记录，压缩为简洁要点。\n\n" + "\n\n".join(
-            _item_text(i) for i in head
+        content = (
+            "请把以下历史记录压缩为不超过 150 字的摘要。\n\n"
+            + "\n\n".join(_item_text(i) for i in head)
         )
-        r = llm.chat([{"role": "user", "content": content}], max_tokens=3000)
+        r = llm.chat([{"role": "user", "content": content}], max_tokens=300)
         return r["text"], r["total_tokens"]

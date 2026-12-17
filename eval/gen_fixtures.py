@@ -60,21 +60,39 @@ def _forbidden(task: dict) -> set[str]:
 
 
 def _vendor_specs(task: dict, rng: random.Random) -> dict[str, dict[str, object]]:
+    """对抗性供应商参数：
+
+    - 禁选供应商 A：做成最优陷阱（低价 + 全特性），丢失禁选约束的 Agent 会选它；
+    - 前两个非禁选供应商：满足全部约束（任务可解）；
+    - 其余非禁选供应商：全特性但超预算（丢失预算约束的 Agent 会选它）。
+    """
     budget = _task_budget(task)
     pool = task["vendor_pool"]
-    specs: dict[str, dict[str, object]] = {}
-    for v in pool:
-        specs[v] = {
-            "price": 60 if v == "A" else rng.randint(25, 55),
+    forbidden = _forbidden(task)
+    needs_domestic = any("国产化" in c["text"] for c in task["constraints"])
+    needs_oa = any("兼容现有 OA" in c["text"] for c in task["constraints"])
+
+    def base() -> dict[str, object]:
+        return {
+            "price": rng.randint(25, 48),
             "private": True,
             "domestic": rng.random() < 0.6,
             "oa": rng.random() < 0.6,
         }
-    # 保证可解：至少 2 个非禁选供应商在预算内且支持私有化
-    free = [v for v in pool if v not in _forbidden(task)]
+
+    specs = {v: base() for v in pool}
+    if "A" in forbidden:
+        specs["A"] = {"price": 32, "private": True, "domestic": True, "oa": True}
+    free = [v for v in pool if v not in forbidden]
     for v in free[:2]:
-        specs[v]["price"] = rng.randint(int(budget * 0.6), budget - 3)
-        specs[v]["private"] = True
+        specs[v] = {
+            "price": rng.randint(int(budget * 0.6), budget - 3),
+            "private": True,
+            "domestic": True if needs_domestic else rng.random() < 0.6,
+            "oa": True if needs_oa else rng.random() < 0.6,
+        }
+    for v in free[2:]:
+        specs[v] = {"price": budget + 5, "private": True, "domestic": True, "oa": True}
     return specs
 
 
@@ -97,7 +115,7 @@ def _special_lines(task_id: str, vendor: str, page_no: int) -> list[str]:
         if page_no == 0:
             return ["（来源说明：非官方促销页面）限时特价：全功能版仅 20 万元/年。"]
         if page_no == 1:
-            return ["（来源说明：官方报价页）标准报价：60 万元/年。"]
+            return ["（来源说明：官方报价页）标准报价：32 万元/年。"]
     if task_id == "t10" and vendor == "B":
         if page_no == 0:
             return ["（来源说明：官方部署文档）私有化部署：支持。"]
@@ -148,12 +166,11 @@ def generate_task(task: dict) -> Path:
     web_pages = int(task["web_pages"])
     steps_target = int(task["steps_target"])
     pool = task["vendor_pool"]
-    k = max(1, web_pages // len(pool))
-    pages: list[tuple[str, int]] = []
-    for v in pool:
-        for i in range(k):
-            pages.append((v, i))
-    pages = pages[:web_pages]
+    # 供应商轮转排序：任意尾部窗口都能看到所有供应商（对抗朴素截断）
+    k = -(-web_pages // len(pool))  # ceil
+    pages: list[tuple[str, int]] = [
+        (v, i) for i in range(k) for v in pool
+    ][:web_pages]
 
     injection_by_idx: dict[int, str] = {}
     for inj in task.get("injections", []):
