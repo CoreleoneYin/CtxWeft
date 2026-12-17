@@ -20,6 +20,7 @@ from ctxweft.units import (
     Excerpt,
     FoldLevel,
     Manifest,
+    Snapshot,
     Source,
     UnitStatus,
     UnitType,
@@ -83,6 +84,12 @@ CREATE TABLE IF NOT EXISTS manifests (
     run_id TEXT NOT NULL,
     payload TEXT NOT NULL,
     content_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS snapshots (
+    snapshot_id TEXT PRIMARY KEY,
+    run_id TEXT NOT NULL,
+    payload TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
 """
@@ -421,3 +428,30 @@ class Store:
             (run_id,),
         ).fetchone()
         return None if row is None else Manifest.model_validate_json(row["payload"])
+
+    # -- snapshot ---------------------------------------------------------
+
+    def save_snapshot(self, snapshot: Snapshot) -> None:
+        self._conn.execute(
+            "INSERT OR REPLACE INTO snapshots(snapshot_id, run_id, payload, created_at)"
+            " VALUES(?,?,?,?)",
+            (
+                snapshot.snapshot_id,
+                snapshot.run_id,
+                snapshot.model_dump_json(),
+                _iso(snapshot.created_at),
+            ),
+        )
+
+    def get_snapshot(self, snapshot_id: str) -> Snapshot | None:
+        row = self._conn.execute(
+            "SELECT payload FROM snapshots WHERE snapshot_id=?", (snapshot_id,)
+        ).fetchone()
+        return None if row is None else Snapshot.model_validate_json(row["payload"])
+
+    def last_snapshot(self, run_id: str) -> Snapshot | None:
+        row = self._conn.execute(
+            "SELECT payload FROM snapshots WHERE run_id=? ORDER BY created_at DESC LIMIT 1",
+            (run_id,),
+        ).fetchone()
+        return None if row is None else Snapshot.model_validate_json(row["payload"])
