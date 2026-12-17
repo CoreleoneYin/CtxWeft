@@ -31,6 +31,7 @@ class UnitType(str, Enum):
     TURN = "turn"
     NEGATIVE_RESULT = "negative_result"
     PLAN = "plan"
+    USER_CORRECTION = "user_correction"
 
 
 class Authority(str, Enum):
@@ -45,12 +46,18 @@ class Authority(str, Enum):
 
 
 class FoldLevel(str, Enum):
-    """派生视图层级：L0 原文，L1 摘要，L2 要点，L3 指针。"""
+    """派生视图层级。
+
+    L0 原文，L1 摘要，L2 要点，L3 指针；
+    LQ（quote）为逐字引用片段视图：运行时从原文抽取、非模型改写，
+    用于 evidence 类 unit 的折叠与可引用证据。
+    """
 
     L0 = "L0"
     L1 = "L1"
     L2 = "L2"
     L3 = "L3"
+    LQ = "quote"
 
 
 class UnitStatus(str, Enum):
@@ -147,6 +154,16 @@ class ContextUnit(BaseModel):
         return True
 
 
+class Excerpt(BaseModel):
+    """原文逐字引用片段（LQ 视图用），带字符偏移。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    offset: int = Field(ge=0)
+    length: int = Field(ge=0)
+    text: str = Field(min_length=1)
+
+
 class DerivedView(BaseModel):
     """unit 在某个折叠层级下的派生视图（docs/design.md §6.3）。"""
 
@@ -156,7 +173,14 @@ class DerivedView(BaseModel):
     level: FoldLevel
     content_ref: str = Field(min_length=1)
     tokens: int = Field(ge=0)
+    excerpts: list[Excerpt] | None = None
     created_at: datetime = Field(default_factory=utcnow)
+
+    @model_validator(mode="after")
+    def _check_excerpts(self) -> DerivedView:
+        if self.level is FoldLevel.LQ and not self.excerpts:
+            raise ValueError("LQ (quote) view requires at least one excerpt")
+        return self
 
 
 class ManifestEntry(BaseModel):
@@ -189,6 +213,7 @@ class Manifest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     run_id: str = Field(min_length=1)
+    goal: str | None = None
     compiled_at: datetime = Field(default_factory=utcnow)
     budget_tokens: int = Field(ge=0)
     entries: list[ManifestEntry] = Field(default_factory=list)

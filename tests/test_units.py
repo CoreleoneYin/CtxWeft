@@ -10,6 +10,7 @@ from ctxweft.units import (
     Authority,
     ContextUnit,
     DerivedView,
+    Excerpt,
     FoldLevel,
     Manifest,
     ManifestEntry,
@@ -87,6 +88,30 @@ def test_derived_view():
     assert v.tokens == 320
 
 
+def test_user_correction_unit_type():
+    u = make_unit(type=UnitType.USER_CORRECTION)
+    assert u.type is UnitType.USER_CORRECTION
+
+
+def test_quote_view_requires_excerpts():
+    with pytest.raises(ValidationError):
+        DerivedView(
+            unit_id="u_018",
+            level=FoldLevel.LQ,
+            content_ref="s3://ctxweft/u_018.lq.txt",
+            tokens=60,
+        )
+    v = DerivedView(
+        unit_id="u_018",
+        level=FoldLevel.LQ,
+        content_ref="s3://ctxweft/u_018.lq.txt",
+        tokens=60,
+        excerpts=[Excerpt(offset=0, length=5, text="必须私有化")],
+    )
+    assert v.excerpts is not None
+    assert v.excerpts[0].text == "必须私有化"
+
+
 def test_manifest_budget_invariant():
     m = Manifest(
         run_id="run_001",
@@ -131,6 +156,16 @@ def test_manifest_content_digest_excludes_hash():
         run_id="run_001", budget_tokens=100, compiled_at=t, hash="sha256:deadbeef"
     )
     assert m2.content_digest() == d1
+
+
+def test_manifest_goal_recorded():
+    t = utcnow()
+    with_goal = Manifest(
+        run_id="run_001", budget_tokens=100, compiled_at=t, goal="选择供应商"
+    )
+    without = Manifest(run_id="run_001", budget_tokens=100, compiled_at=t)
+    assert with_goal.goal == "选择供应商"
+    assert with_goal.content_digest() != without.content_digest()
 
 
 def test_source_and_snapshot():

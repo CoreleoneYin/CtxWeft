@@ -55,9 +55,9 @@ Typed Context Unit（8 种类型 × 6 级 authority）· Immutable Source Store�
 - LLM：已有 OpenAI 兼容 API（Qwen/DeepSeek），W1 起用真实调用 + 可缓存/mock 控成本；
 - 节奏：按文档 4–5 周（W0–W4）。
 
-## 开放问题（待定）
+## W0 决策（续，2026-12-17 收尾）
 
-1. Policy 示例 `pinned_types` 含 `user_correction`，但 type 枚举没有该值——是否补入枚举？
-2. Policy 示例 `fold={"evidence": "quote"}` 中 `quote` 不在 L0–L3 层级内——层级之外是否需要“引用片段”级？
-3. `Manifest` 是否记录 `goal`（compile 参数）以便审计？
-4. `valid_until` 到期的 unit 在编译时如何处置（自动过期 vs 手动标记）？
+- `user_correction` 补入 type 枚举（与 Policy `pinned_types` 一致）；
+- `quote` 正式定义为 `LQ` 层级：逐字引用片段视图（运行时抽取、非模型改写），`DerivedView.excerpts` 承载片段与偏移，服务 evidence 折叠与证据引用（验收任务 4）；
+- `Manifest` 增加 `goal` 字段（compile 参数，供审计）；
+- `valid_until` 到期处置：**编译时自动过滤**（Manifest `dropped` 记 `reason="expired"`）+ 提供手动 `expire()` API 辅助；`user` 来源默认 `valid_until=None`（永不过期，防误伤用户约束）。W2/W3 实现。

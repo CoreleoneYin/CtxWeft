@@ -116,7 +116,7 @@ Top-K 检索不考虑整 prompt 的 token 分配与顺序；约束被挤出，�
 |---|---|---|
 | **Typed Context Unit** | 区分 constraint / decision / open_question / evidence / tool_result / turn / negative_result / plan，不同策略 | ①② |
 | **Immutable Source Store** | 原文只追加不覆盖；折叠/摘要为派生视图 | ① |
-| **Multi-resolution Fold / Expand** | L0 原文 → L1 摘要 → L2 要点 → L3 指针；handle 可展开 | ① |
+| **Multi-resolution Fold / Expand** | L0 原文 → L1 摘要 → L2 要点 → L3 指针，另有 LQ 逐字引用；handle 可展开 | ① |
 | **Pinned 语义** | 关键约束/决策不可静默丢弃；超预算时结构化 + handle，仍放不下则编译失败 | ① |
 | **Budget-aware Compiler** | 硬约束优先 → 剩余预算贪心分配 → 输出 Prompt + Manifest | ② |
 | **Manifest** | 记录每条 unit 为什么带/为什么丢、用了哪层、占多少 token | ② |
@@ -164,7 +164,7 @@ Top-K 检索不考虑整 prompt 的 token 分配与顺序；约束被挤出，�
 type 枚举：
 
 ```
-constraint | decision | open_question | evidence | tool_result | turn | negative_result | plan
+constraint | decision | open_question | evidence | tool_result | turn | negative_result | plan | user_correction
 ```
 
 authority 枚举（v1 精简）：
@@ -192,13 +192,14 @@ system | user | verified_api | tool | web | model
 {"unit_id": "u_018", "level": "L2", "content_ref": "s3://.../u_018.L2.txt", "tokens": 320}
 ```
 
-层级：`L0` 原文，`L1` 摘要，`L2` 要点，`L3` 指针。
+层级：`L0` 原文，`L1` 摘要，`L2` 要点，`L3` 指针。另有 `LQ`（quote）：逐字引用片段视图（运行时从原文抽取、非模型改写），用于 evidence 类 unit 的折叠与可引用证据；片段与偏移由 `DerivedView.excerpts` 承载。
 
 ### 6.4 Manifest（编译产物）
 
 ```json
 {
   "run_id": "run_001",
+  "goal": "选择供应商",
   "compiled_at": "2026-12-17T02:00:00Z",
   "budget_tokens": 12000,
   "entries": [
