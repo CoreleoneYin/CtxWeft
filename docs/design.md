@@ -284,7 +284,7 @@ record
 ### 8.1 配置 Policy
 
 ```python
-from ctxweft import ContextLedger, Policy
+from ctxweft import CtxWeft, Policy
 
 policy = Policy(
     pinned_types={"constraint", "decision", "open_question", "user_correction"},
@@ -300,7 +300,7 @@ policy = Policy(
     }
 )
 
-ctx = ContextLedger(policy=policy, store="sqlite:///ctxweft.db", run_id="run_001")
+ctx = CtxWeft(policy=policy, store="sqlite:///ctxweft.db", run_id="run_001")
 ```
 
 ### 8.2 记录

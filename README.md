@@ -2,7 +2,7 @@
 
 面向企业自建长任务 Agent 的 **Context Lifecycle SDK**：在有限 Token 预算内，管理 Agent 上下文的**记录、折叠、恢复、编译与可信写入**。
 
-> 状态：W0（问题验证与研究）进行中。设计文档见 [docs/design.md](docs/design.md)。
+> 状态：W0 完成，进入 W1（baseline 实验）。设计文档见 [docs/design.md](docs/design.md)，一页 spec 见 [docs/spec.md](docs/spec.md)。
 
 ## 一句话
 
@@ -11,6 +11,8 @@
 ## 目录
 
 - [docs/design.md](docs/design.md) — 项目设计文档（定位 / 问题 / 能力 / 数据模型 / 实施步骤）
+- [docs/spec.md](docs/spec.md) — 一页 spec（W0 输出）
+- [docs/papers/](docs/papers/) — Folio / FoldAgent 精读笔记
 - `src/ctxweft/` — SDK 源码
 - `eval/` — 评测任务与脚本
 - `examples/` — 参考 Agent
