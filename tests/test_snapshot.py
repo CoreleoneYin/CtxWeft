@@ -69,6 +69,7 @@ def test_restore_detects_event_regression(tmp_path):
         sa.record(make_unit("u_002", "第二约束"), "第二约束")
         snap = Snapshotter(sa).take("r")  # seq=2
         sb.record(make_unit(), "预算≤50万")  # seq=1
+        sb.save_snapshot(snap)  # 快照随持久化状态存活于目标库
         r = Snapshotter(sb).restore("r", snap.snapshot_id)
         assert not r.ok and "regressed" in r.reason
 
@@ -80,7 +81,7 @@ def test_restore_manifest_hash_mismatch(tmp_path):
         Compiler(sa, Folder(sa)).compile("r", goal="g", budget_tokens=10000)
         snap = Snapshotter(sa).take("r")
         sb.record(make_unit(), "预算≤50万")
-        # sb 的事件序 ≥ 快照事件序吗？sa seq: record(1)+compile(no event)+take(0) → seq=1；
-        # sb seq=1 → 通过事件序校验，但 manifest 缺失 → 失败
+        sb.save_snapshot(snap)
+        # sb 的事件序 = 快照事件序 → 通过事件序校验，但 manifest 缺失 → 失败
         r = Snapshotter(sb).restore("r", snap.snapshot_id)
         assert not r.ok and "manifest" in r.reason
