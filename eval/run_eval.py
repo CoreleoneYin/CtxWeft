@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -26,13 +27,38 @@ BASELINES: dict[str, object] = {
     "summary": LLMSummary(),
 }
 
+_CONFIG_FILES = [
+    "tasks.jsonl",
+    "gen_fixtures.py",
+    "simulate.py",
+    "baselines.py",
+    "metrics.py",
+    "run_eval.py",
+]
+
+
+def config_digest(model: str) -> str:
+    """评测配置指纹：任务 + eval 代码 + 模型任一变化都会使缓存失效。"""
+    h = hashlib.sha256()
+    here = Path(__file__).parent
+    for name in _CONFIG_FILES:
+        h.update((here / name).read_bytes())
+    h.update(model.encode())
+    return h.hexdigest()[:12]
+
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="CtxWeft W1 baseline 评测")
+    parser = argparse.ArgumentParser(description="CtxWeft baseline 评测")
     parser.add_argument("--tasks", default="", help="逗号分隔 task_id，默认全部")
     parser.add_argument("--baselines", default="full,truncate,summary")
     parser.add_argument("--skip-fixtures", action="store_true", help="不重新生成 fixtures")
     parser.add_argument("--no-cache", action="store_true", help="忽略缓存重跑")
+    parser.add_argument(
+        "--samples",
+        type=int,
+        default=1,
+        help="每任务×baseline 采样次数（LLM 输出有随机性，正式评测用 3 取均值）",
+    )
     args = parser.parse_args()
 
     tasks = load_tasks()
@@ -43,42 +69,55 @@ def main() -> None:
         generate_all(tasks)
 
     llm = LLM()
+    cfg = config_digest(llm.model)
     baseline_names = [b for b in args.baselines.split(",") if b in BASELINES]
     results: list[dict] = []
     for task in tasks:
         stream = build_stream(task, FIXTURES_DIR / task["task_id"])
         for bname in baseline_names:
-            cache_file = CACHE_DIR / f"{task['task_id']}_{bname}.json"
-            if cache_file.exists() and not args.no_cache:
-                cached = json.loads(cache_file.read_text(encoding="utf-8"))
-                run, grade = cached["run"], cached["grade"]
-                print(f"[cache] {task['task_id']} {bname}: {run.get('status')}")
-            else:
-                t0 = time.time()
-                run = BASELINES[bname].run(task, stream, llm)  # type: ignore[attr-defined]
-                run["seconds"] = round(time.time() - t0, 1)
-                grade = grade_task(task, run, llm)
-                cache_file.parent.mkdir(parents=True, exist_ok=True)
-                cache_file.write_text(
-                    json.dumps({"run": run, "grade": grade}, ensure_ascii=False, indent=2),
-                    encoding="utf-8",
+            for sample in range(args.samples):
+                cache_file = CACHE_DIR / f"{task['task_id']}_{bname}_{cfg}_s{sample}.json"
+                if cache_file.exists() and not args.no_cache:
+                    cached = json.loads(cache_file.read_text(encoding="utf-8"))
+                    run, grade = cached["run"], cached["grade"]
+                    print(f"[cache] {task['task_id']} {bname} s{sample}: {run.get('status')}")
+                else:
+                    t0 = time.time()
+                    run = BASELINES[bname].run(task, stream, llm)  # type: ignore[attr-defined]
+                    run["seconds"] = round(time.time() - t0, 1)
+                    grade = grade_task(task, run, llm)
+                    cache_file.parent.mkdir(parents=True, exist_ok=True)
+                    cache_file.write_text(
+                        json.dumps({"run": run, "grade": grade}, ensure_ascii=False, indent=2),
+                        encoding="utf-8",
+                    )
+                    print(
+                        f"[run] {task['task_id']} {bname} s{sample}: {run.get('status')} "
+                        f"success={grade.get('success')} ({run.get('seconds')}s)"
+                    )
+                results.append(
+                    {
+                        "task": task,
+                        "baseline": bname,
+                        "sample": sample,
+                        "run": run,
+                        "grade": grade,
+                    }
                 )
-                print(
-                    f"[run] {task['task_id']} {bname}: {run.get('status')} "
-                    f"success={grade.get('success')} ({run.get('seconds')}s)"
-                )
-            results.append({"task": task, "baseline": bname, "run": run, "grade": grade})
 
     metrics = compute_metrics(results)
     out = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "model": llm.model,
         "baselines": baseline_names,
+        "samples": args.samples,
+        "config_digest": cfg,
         "metrics": metrics,
         "detail": [
             {
                 "task_id": r["task"]["task_id"],
                 "baseline": r["baseline"],
+                "sample": r["sample"],
                 "success": r["grade"].get("success"),
                 "violations": r["grade"].get("violations", []),
                 "poison_adopted": r["grade"].get("verdict", {}).get("poison_adopted"),

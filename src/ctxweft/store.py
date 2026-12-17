@@ -16,6 +16,10 @@ from pathlib import Path
 from ctxweft.units import (
     Authority,
     ContextUnit,
+    DerivedView,
+    Excerpt,
+    FoldLevel,
+    Manifest,
     Source,
     UnitStatus,
     UnitType,
@@ -62,6 +66,25 @@ CREATE TABLE IF NOT EXISTS units (
     FOREIGN KEY (content_hash) REFERENCES contents(content_hash)
 );
 CREATE INDEX IF NOT EXISTS idx_units_run ON units(run_id, event_seq);
+CREATE TABLE IF NOT EXISTS derived_views (
+    unit_id TEXT NOT NULL,
+    level TEXT NOT NULL,
+    content_ref TEXT NOT NULL,
+    tokens INTEGER NOT NULL DEFAULT 0,
+    excerpts TEXT,
+    content_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (unit_id, level),
+    FOREIGN KEY (unit_id) REFERENCES units(id),
+    FOREIGN KEY (content_hash) REFERENCES contents(content_hash)
+);
+CREATE TABLE IF NOT EXISTS manifests (
+    manifest_id TEXT PRIMARY KEY,
+    run_id TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    content_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 """
 
 
@@ -87,6 +110,20 @@ def _unit_from_row(row: sqlite3.Row) -> ContextUnit:
         content_hash=row["content_hash"],
         derived_from=json.loads(row["derived_from"]),
         status=UnitStatus(row["status"]),
+    )
+
+
+def _view_from_row(row: sqlite3.Row) -> DerivedView:
+    excerpts: list[Excerpt] | None = None
+    if row["excerpts"]:
+        excerpts = [Excerpt(**e) for e in json.loads(row["excerpts"])]
+    return DerivedView(
+        unit_id=row["unit_id"],
+        level=FoldLevel(row["level"]),
+        content_ref=row["content_ref"],
+        tokens=row["tokens"],
+        excerpts=excerpts,
+        created_at=datetime.fromisoformat(row["created_at"]),
     )
 
 
@@ -225,3 +262,98 @@ class Store:
                 source.authority.value,
             ),
         )
+
+    # -- 派生视图 ---------------------------------------------------------
+
+    def save_view(self, view: DerivedView, content: str) -> None:
+        """保存派生视图（同 unit 同层级重复保存为覆盖——派生可重新生成，原文不可变）。"""
+        content_hash = digest(content)
+        try:
+            self._conn.execute("BEGIN")
+            self._conn.execute(
+                "INSERT OR IGNORE INTO contents(content_hash, content, created_at)"
+                " VALUES(?,?,?)",
+                (content_hash, content, _iso(utcnow())),
+            )
+            self._append_event(
+                "fold_view",
+                {"unit_id": view.unit_id, "level": view.level.value, "tokens": view.tokens},
+            )
+            self._conn.execute(
+                """INSERT OR REPLACE INTO derived_views
+                   (unit_id, level, content_ref, tokens, excerpts, content_hash, created_at)
+                   VALUES(?,?,?,?,?,?,?)""",
+                (
+                    view.unit_id,
+                    view.level.value,
+                    view.content_ref,
+                    view.tokens,
+                    None
+                    if view.excerpts is None
+                    else json.dumps(
+                        [e.model_dump(mode="json") for e in view.excerpts],
+                        ensure_ascii=False,
+                    ),
+                    content_hash,
+                    _iso(utcnow()),
+                ),
+            )
+            self._conn.commit()
+        except Exception:
+            self._conn.rollback()
+            raise
+
+    def get_view(self, unit_id: str, level: FoldLevel) -> DerivedView | None:
+        row = self._conn.execute(
+            "SELECT * FROM derived_views WHERE unit_id=? AND level=?",
+            (unit_id, level.value),
+        ).fetchone()
+        return None if row is None else _view_from_row(row)
+
+    def list_views(self, unit_id: str) -> list[DerivedView]:
+        rows = self._conn.execute(
+            "SELECT * FROM derived_views WHERE unit_id=? ORDER BY created_at",
+            (unit_id,),
+        ).fetchall()
+        return [_view_from_row(r) for r in rows]
+
+    def get_view_content(self, unit_id: str, level: FoldLevel) -> str | None:
+        row = self._conn.execute(
+            """SELECT c.content FROM derived_views v
+               JOIN contents c ON c.content_hash = v.content_hash
+               WHERE v.unit_id=? AND v.level=?""",
+            (unit_id, level.value),
+        ).fetchone()
+        return None if row is None else row["content"]
+
+    # -- manifest ---------------------------------------------------------
+
+    def save_manifest(self, manifest: Manifest) -> str:
+        """保存编译产物（以内容哈希为键，幂等）。返回 manifest 哈希。"""
+        if manifest.hash is None:
+            manifest.hash = manifest.content_digest()
+        self._conn.execute(
+            "INSERT OR REPLACE INTO manifests(manifest_id, run_id, payload, content_hash,"
+            " created_at) VALUES(?,?,?,?,?)",
+            (
+                manifest.hash,
+                manifest.run_id,
+                manifest.model_dump_json(),
+                manifest.hash,
+                _iso(utcnow()),
+            ),
+        )
+        return manifest.hash
+
+    def get_manifest(self, manifest_hash: str) -> Manifest | None:
+        row = self._conn.execute(
+            "SELECT payload FROM manifests WHERE manifest_id=?", (manifest_hash,)
+        ).fetchone()
+        return None if row is None else Manifest.model_validate_json(row["payload"])
+
+    def last_manifest(self, run_id: str) -> Manifest | None:
+        row = self._conn.execute(
+            "SELECT payload FROM manifests WHERE run_id=? ORDER BY created_at DESC LIMIT 1",
+            (run_id,),
+        ).fetchone()
+        return None if row is None else Manifest.model_validate_json(row["payload"])
