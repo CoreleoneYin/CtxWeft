@@ -28,6 +28,7 @@ BASELINES: dict[str, object] = {
     "summary": LLMSummary(),
     "ctxweft": CtxWeftBaseline(),
     "ctxweft_no_trust": CtxWeftBaseline(trust_enabled=False),
+    "ctxweft_no_pinned": CtxWeftBaseline(pinned_enabled=False),
 }
 
 _CONFIG_FILES = [

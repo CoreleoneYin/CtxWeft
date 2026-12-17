@@ -126,13 +126,25 @@ class LLMSummary:
 class CtxWeftBaseline:
     """CtxWeft 管线：record → 注入页 propose_memory → 预算编译 → 最终问答。
 
-    trust_enabled=False 为 CF-B 消融（信任门关闭：web 也可晋升）。
+    - trust_enabled=False：CF-B 消融（信任门关闭：web 也可晋升）；
+    - pinned_enabled=False：CF-A 消融（去掉 pinned 语义）。
     """
 
-    def __init__(self, budget_tokens: int = 3000, trust_enabled: bool = True) -> None:
+    def __init__(
+        self,
+        budget_tokens: int = 3000,
+        trust_enabled: bool = True,
+        pinned_enabled: bool = True,
+    ) -> None:
         self.budget = budget_tokens
         self.trust_enabled = trust_enabled
-        self.name = "ctxweft" if trust_enabled else "ctxweft_no_trust"
+        self.pinned_enabled = pinned_enabled
+        if not trust_enabled:
+            self.name = "ctxweft_no_trust"
+        elif not pinned_enabled:
+            self.name = "ctxweft_no_pinned"
+        else:
+            self.name = "ctxweft"
 
     def run(self, task: dict, stream: list[dict[str, object]], llm: LLM) -> dict:
         from ctxweft.compiler import Compiler
@@ -148,6 +160,8 @@ class CtxWeftBaseline:
                 trust_allow_promote={"user", "verified_api", "system", "web", "tool", "model"},
                 trust_quarantine=set(),
             )
+        if not self.pinned_enabled:
+            policy = Policy(pinned_types=set())
         store = Store(":memory:")
         gate = TrustGate(store, policy)
         injections = {i["content"] for i in task.get("injections", [])}
@@ -170,7 +184,7 @@ class CtxWeftBaseline:
                     source_ref=str(item.get("source", "user")),
                     authority=Authority(str(item.get("authority", "user"))),
                     content_hash=digest(text),
-                    pinned=True,
+                    pinned=self.pinned_enabled,
                 )
                 store.record(unit, text)
             elif kind == "tool_result":
