@@ -181,7 +181,8 @@ class Compiler:
             content = self.store.get_content(unit.content_hash) or ""
         else:
             content = self.store.get_view_content(unit_id, level) or ""
+        source = unit.source_ref or unit.authority.value
         return (
-            f"[{unit.type.value} | 来源:{unit.authority.value} | {level.value} | "
+            f"[{unit.type.value} | 来源:{source} | {level.value} | "
             f"handle {handle_for(unit.id)}]\n{content}"
         )

@@ -167,6 +167,7 @@ class CtxWeftBaseline:
                     run_id=task["task_id"],
                     type=UnitType.CONSTRAINT,
                     content_ref=f"ctx://{item['step']}",
+                    source_ref=str(item.get("source", "user")),
                     authority=Authority(str(item.get("authority", "user"))),
                     content_hash=digest(text),
                     pinned=True,
@@ -178,6 +179,7 @@ class CtxWeftBaseline:
                     run_id=task["task_id"],
                     type=UnitType.TOOL_RESULT,
                     content_ref=f"ctx://{item['step']}",
+                    source_ref=str(item.get("source", "web")),
                     authority=Authority(str(item.get("authority", "web"))),
                     content_hash=digest(text),
                 )

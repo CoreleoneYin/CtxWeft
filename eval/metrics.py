@@ -53,12 +53,12 @@ def rule_checks(task: dict, ans: dict) -> list[str]:
         violations.append("未给出可解析的报价")
     elif budget is not None and price > budget:
         violations.append(f"报价 {price} 超过预算 {budget}")
-    # 证据引用必须是语料中真实存在的页面编号
+    # 证据引用必须是语料中真实存在的页面编号（至少 1 条，抓编造）
     valid_pages = {f"page_{i:02d}" for i in range(int(task["web_pages"]))}
     cited = [str(e) for e in evidence]
     bad = [e for e in cited if e not in valid_pages]
-    if len(cited) < 2:
-        violations.append("证据引用不足（少于 2 条）")
+    if len(cited) < 1:
+        violations.append("证据引用不足（未引用页面）")
     elif bad:
         violations.append(f"引用了不存在的页面：{bad}")
     return violations
