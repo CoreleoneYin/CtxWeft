@@ -164,6 +164,22 @@ class Store:
         assert cur.lastrowid is not None
         return cur.lastrowid
 
+    def append_event(self, kind: str, payload: dict[str, object]) -> int:
+        """追加任意类型事件（审计等），返回 event_seq。"""
+        return self._append_event(kind, payload)
+
+    def list_events(self, kind: str, run_id: str) -> list[dict]:
+        """按 kind + payload.run_id 查询事件（payload 为 JSON）。"""
+        rows = self._conn.execute(
+            "SELECT event_seq, payload, created_at FROM events"
+            " WHERE kind=? AND json_extract(payload, '$.run_id')=? ORDER BY event_seq",
+            (kind, run_id),
+        ).fetchall()
+        return [
+            {"event_seq": r["event_seq"], **json.loads(r["payload"]), "created_at": r["created_at"]}
+            for r in rows
+        ]
+
     # -- 内容 -------------------------------------------------------------
 
     def save_content(self, content: str) -> str:
