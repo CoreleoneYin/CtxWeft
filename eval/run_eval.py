@@ -40,13 +40,17 @@ _CONFIG_FILES = [
     "run_eval.py",
 ]
 
+_SDK_DIR = Path(__file__).resolve().parents[1] / "src" / "ctxweft"
+
 
 def config_digest(model: str) -> str:
-    """评测配置指纹：任务 + eval 代码 + 模型任一变化都会使缓存失效。"""
+    """评测配置指纹：任务 + eval 代码 + SDK 代码 + 模型任一变化都会使缓存失效。"""
     h = hashlib.sha256()
     here = Path(__file__).parent
     for name in _CONFIG_FILES:
         h.update((here / name).read_bytes())
+    for p in sorted(_SDK_DIR.glob("*.py")):
+        h.update(p.read_bytes())
     h.update(model.encode())
     return h.hexdigest()[:12]
 
@@ -133,7 +137,7 @@ def main() -> None:
         ],
     }
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    (RESULTS_DIR / "w1-baseline.json").write_text(
+    (RESULTS_DIR / "eval-results.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     print("\n== 指标汇总 ==")

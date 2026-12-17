@@ -3,7 +3,7 @@
 > 状态：完成（2026-12-17）
 > 模型：deepseek-flash；评测：6 方案 × 10 任务 × 3 采样取均值
 > 复现：`PYTHONPATH=src uv run python -m eval.run_eval --baselines full,truncate,summary,ctxweft,ctxweft_no_trust,ctxweft_no_pinned --samples 3`
-> 原始数据：eval/results/w1-baseline.json
+> 原始数据：eval/results/eval-results.json
 
 ## 1. 最终对比
 

@@ -131,6 +131,21 @@ def test_pinned_overflow_fails(tmp_path):
         assert any(d.reason == "pinned cannot fit" for d in result.manifest.dropped)
 
 
+def test_pinned_overflow_remaining_units_recorded(tmp_path):
+    """pinned 溢出后，剩余 unit 也必须在 Manifest 留痕（可解释性）。"""
+    with make_store(tmp_path) as s:
+        record(s, "u_c1", "r", UnitType.CONSTRAINT, CONSTRAINT, pinned=True)
+        record(s, "u_p1", "r", UnitType.TOOL_RESULT, LONG_PAGE)
+        record(s, "u_c2", "r", UnitType.CONSTRAINT, CONSTRAINT, pinned=True)
+        c = make_compiler(s)
+        result = c.compile("r", goal="g", budget_tokens=5)
+        assert not result.ok
+        reasons = {d.unit_id: d.reason for d in result.manifest.dropped}
+        assert reasons["u_c1"] == "pinned cannot fit"
+        assert reasons["u_p1"] == "not processed: pinned overflow"
+        assert reasons["u_c2"] == "not processed: pinned overflow"
+
+
 def test_manifest_saved_with_goal(tmp_path):
     with make_store(tmp_path) as s:
         record(s, "u_c1", "r", UnitType.CONSTRAINT, CONSTRAINT, pinned=True)

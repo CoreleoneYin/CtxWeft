@@ -16,6 +16,7 @@ from ctxweft.folder import Folder, handle_for
 from ctxweft.llm import LLM
 from ctxweft.snapshot import Snapshotter
 from ctxweft.store import Store
+from ctxweft.tokens import count_tokens
 from ctxweft.trust import TrustGate
 from ctxweft.units import Authority, ContextUnit, FoldLevel, UnitType, digest
 
@@ -38,17 +39,21 @@ def inspect(run_id: str, store_path: str) -> None:
         if not units:
             click.echo("(empty)")
             return
+        total = 0
         for u in units:
+            unit_tokens = u.token_count
+            if unit_tokens <= 0:
+                content = s.get_content(u.content_hash)
+                unit_tokens = count_tokens(content) if content else 0
+            total += unit_tokens
             views = s.list_views(u.id)
             click.echo(
-                f"{u.id}  {u.type.value:<16} pinned={int(u.pinned)}  tokens={u.token_count}"
+                f"{u.id}  {u.type.value:<16} pinned={int(u.pinned)}  tokens={unit_tokens}"
             )
             for v in views:
+                total += v.tokens
                 click.echo(f"    |- {v.level.value:<6} tokens={v.tokens}  {v.content_ref}")
-        click.echo(
-            f"---\nunits={len(units)}  "
-            f"unit_tokens={sum(u.token_count for u in units)}"
-        )
+        click.echo(f"---\nunits={len(units)}  total_tokens={total}")
     finally:
         s.close()
 

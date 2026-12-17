@@ -90,7 +90,7 @@ class Compiler:
         remaining = budget_tokens
         pinned_overflow = False
 
-        for u in ordered:
+        for pos, u in enumerate(ordered):
             ladder = _PINNED_LADDER if self._pinned(u) else _LADDER[_LADDER.index(self._want(u)) :]
             placed = False
             for level in ladder:
@@ -114,10 +114,15 @@ class Compiler:
             if self._pinned(u):
                 dropped.append(DroppedEntry(unit_id=u.id, reason="pinned cannot fit"))
                 pinned_overflow = True
+                # 编译失败：剩余 unit 同样留痕，保证 Manifest 可解释
+                for rest in ordered[pos + 1 :]:
+                    dropped.append(
+                        DroppedEntry(unit_id=rest.id, reason="not processed: pinned overflow")
+                    )
                 break  # 编译失败：pinned 放不下即停止
             dropped.append(DroppedEntry(unit_id=u.id, reason="budget"))
 
-        messages = [self._render(u, level, tokens) for u, level, tokens in self._iter_entries(entries)]
+        messages = [self._render(e.unit_id, e.level) for e in entries]
         manifest = Manifest(
             run_id=run_id,
             goal=goal,
@@ -168,13 +173,7 @@ class Compiler:
             return "policy fold"
         return "budget-ladder downgrade"
 
-    @staticmethod
-    def _iter_entries(entries: list[ManifestEntry]):
-        """按 ManifestEntry 还原 (unit, level, tokens)。"""
-        for e in entries:
-            yield e.unit_id, e.level, e.tokens
-
-    def _render(self, unit_id: str, level: FoldLevel, tokens: int) -> str:
+    def _render(self, unit_id: str, level: FoldLevel) -> str:
         unit = self.store.get_unit(unit_id)
         assert unit is not None
         if level is FoldLevel.L0:

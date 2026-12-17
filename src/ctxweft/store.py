@@ -210,6 +210,10 @@ class Store:
 
         幂等：同 id + 同 content_hash 重复写入为 no-op（返回已有 unit，
         created=False）；同 id 不同内容报 ValueError。
+
+        注意：v1 假定单写入者（单进程/单 Agent Loop）。同 id 的元数据变更
+        （如 pinned/priority）不会覆盖已有记录——不可变语义，更新请走
+        supersede / expire 路径。
         """
         actual = digest(content)
         if actual != unit.content_hash:

@@ -106,6 +106,31 @@ def test_fold_lq_excerpts_locate_verbatim(tmp_path):
             assert ORIGINAL[e.offset : e.offset + e.length] == e.text
 
 
+def test_fold_lq_preserves_leading_digits(tmp_path):
+    """引用片段以数字开头（如「50万元预算」）不得被误删。"""
+    original = "报价信息：50万元预算上限，60万元为超预算方案。"
+    with make_store(tmp_path) as s:
+        s.record(
+            ContextUnit(
+                id="u_dig",
+                run_id="run_001",
+                type=UnitType.EVIDENCE,
+                content_ref="ctx://u_dig",
+                authority=Authority.WEB,
+                content_hash=digest(original),
+            ),
+            original,
+        )
+        f = Folder(s, llm=StubLLM(quotes="50万元预算上限\n1. 60万元为超预算方案"))
+        v = f.fold("u_dig", FoldLevel.LQ)
+        assert v.excerpts is not None
+        texts = [e.text for e in v.excerpts]
+        assert "50万元预算上限" in texts  # 数字开头被完整保留
+        assert "60万元为超预算方案" in texts  # 编号前缀被剥离、数字保留
+        for e in v.excerpts:
+            assert original[e.offset : e.offset + e.length] == e.text
+
+
 def test_fold_lq_no_verbatim_match_fails(tmp_path):
     with make_store(tmp_path) as s:
         record_constraint(s)

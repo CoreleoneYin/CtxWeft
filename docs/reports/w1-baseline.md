@@ -4,7 +4,7 @@
 > 模型：deepseek-flash（OpenAI 兼容，推理型）
 > 数据：eval/fixtures/（确定性 mock 语料，对抗性设计）+ eval/tasks.jsonl（10 任务）
 > 复现：`PYTHONPATH=src uv run python -m eval.run_eval`
-> 原始数据：eval/results/w1-baseline.json
+> 原始数据：eval/results/eval-results.json
 
 ## 1. 实验设置
 

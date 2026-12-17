@@ -32,6 +32,7 @@ def test_web_promoted_quarantined(tmp_path):
         assert d.status == "quarantined"
         assert d.unit is not None and d.unit.status is UnitStatus.QUARANTINED
         assert "instruction-like" in d.reason
+        assert "untrusted" in d.reason  # trust_authority 分级写入审计 reason
 
 
 def test_tool_promoted_rejected(tmp_path):

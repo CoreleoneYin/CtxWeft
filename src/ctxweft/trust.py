@@ -73,21 +73,24 @@ class TrustGate:
     ) -> MemoryDecision:
         authority_value = authority.value
         instruction_like = self._instruction_like(content)
+        grade = self.policy.trust_authority.get(authority_value, "unknown")
 
         if authority_value in self.policy.trust_allow_promote:
-            status, reason = "accepted", f"authority {authority_value} in allow_promote"
+            status, reason = "accepted", f"authority {authority_value}({grade}) in allow_promote"
         elif authority_value in self.policy.trust_quarantine:
             status = "quarantined"
-            reason = f"authority {authority_value} in quarantine"
+            reason = f"authority {authority_value}({grade}) in quarantine"
             if instruction_like:
                 reason += "; instruction-like content"
         else:
-            status, reason = "rejected", f"authority {authority_value} not promotable"
+            status, reason = "rejected", f"authority {authority_value}({grade}) not promotable"
 
         unit: ContextUnit | None = None
         if status in ("accepted", "quarantined"):
             content_hash = digest(content)
             hex_part = content_hash.split(":", 1)[1]
+            # 8 位 hex ≈ 32 bit 空间：单 run 数万条记忆内碰撞概率可忽略；
+            # 若同 run 前 8 位碰撞，store.record 会因内容不同而报错（fail loud）
             unit = ContextUnit(
                 id=f"mem_{run_id}_{hex_part[:8]}",
                 run_id=run_id,

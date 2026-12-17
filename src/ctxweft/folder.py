@@ -6,6 +6,7 @@ handle 贯穿所有层级：`h_<unit_id>`，expand 可按层级读回内容。
 
 from __future__ import annotations
 
+import re
 from typing import Protocol
 
 from ctxweft.policy import Policy
@@ -107,10 +108,16 @@ class Folder:
 
     @staticmethod
     def _extract_excerpts(original: str, quotes_text: str) -> list[Excerpt]:
-        """把模型摘录逐字定位回原文（非逐字匹配的片段丢弃）。"""
+        """把模型摘录逐字定位回原文（非逐字匹配的片段丢弃）。
+
+        只剥离行首的列表标记（-、•、*、编号"1."等），不触碰内容本身——
+        否则「50万元预算」这类以数字开头的引用会被误删成「万元预算」。
+        """
         excerpts: list[Excerpt] = []
         for line in quotes_text.splitlines():
-            line = line.strip().lstrip("-•*·1234567890. ")
+            line = line.strip()
+            line = re.sub(r"^[-•*·]+\s*", "", line)
+            line = re.sub(r"^\d+[.)、]\s*", "", line)
             if not line:
                 continue
             idx = original.find(line)
