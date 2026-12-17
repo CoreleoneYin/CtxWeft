@@ -55,7 +55,7 @@ def config_digest(model: str) -> str:
     return h.hexdigest()[:12]
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="CtxWeft baseline 评测")
     parser.add_argument("--tasks", default="", help="逗号分隔 task_id，默认全部")
     parser.add_argument("--baselines", default="full,truncate,summary")
@@ -67,7 +67,7 @@ def main() -> None:
         default=1,
         help="每任务×baseline 采样次数（LLM 输出有随机性，正式评测用 3 取均值）",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     tasks = load_tasks()
     if args.tasks:

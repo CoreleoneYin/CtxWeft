@@ -155,6 +155,30 @@ def audit(run_id: str, store_path: str) -> None:
         s.close()
 
 
+@main.command("eval")
+@click.option("--tasks", default="", help="逗号分隔 task_id，默认全部")
+@click.option("--baselines", default="full,truncate,summary")
+@click.option("--samples", type=int, default=1, help="采样次数（正式评测用 3）")
+@click.option("--no-cache", is_flag=True, default=False, help="忽略缓存重跑")
+def eval_cmd(tasks: str, baselines: str, samples: int, no_cache: bool) -> None:
+    """运行评测（eval/run_eval.py 的薄封装）。"""
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    for p in (str(root), str(root / "src")):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    from eval.run_eval import main as run_eval_main
+
+    argv = ["--baselines", baselines, "--samples", str(samples)]
+    if tasks:
+        argv += ["--tasks", tasks]
+    if no_cache:
+        argv.append("--no-cache")
+    run_eval_main(argv)
+
+
 @main.command()
 def demo() -> None:
     """脚本化演示（约 3 分钟）：record → 注入 → fold → compile → expand → snapshot。"""

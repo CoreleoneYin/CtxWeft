@@ -290,19 +290,18 @@ from ctxweft import CtxWeft, Policy
 policy = Policy(
     pinned_types={"constraint", "decision", "open_question", "user_correction"},
     fold={"tool_result": "L2", "evidence": "quote", "turn": "L1"},
-    compiler={
-        "hard_constraints_first": True,
-        "order": "constraints,task_state,evidence,recent"
-    },
-    trust={
-        "authority": {"user": "high", "verified_api": "medium", "web": "untrusted"},
-        "allow_promote": {"user", "verified_api"},
-        "quarantine": {"web"}
-    }
+    window_tokens=3000,          # 折叠触发窗口
+    summary_max_chars=150,       # L1 摘要长度预算
+    min_fold_tokens=80,          # 短内容不折叠（W2 实测短文本折叠反而膨胀）
+    trust_authority={"user": "high", "verified_api": "medium", "web": "untrusted"},
+    trust_allow_promote={"user", "verified_api"},
+    trust_quarantine={"web"},
 )
 
 ctx = CtxWeft(policy=policy, store="sqlite:///ctxweft.db", run_id="run_001")
 ```
+
+> v1 简化：编译顺序固定为「硬约束优先 → priority → 类型顺序（constraint → decision → … → tool_result）」，不提供 `compiler.order` 配置；折叠与信任配置为扁平字段。
 
 ### 8.2 记录
 
@@ -359,11 +358,13 @@ ctx.restore(snap.snapshot_id)  # 恢复并校验 hash/event_seq
 ### 8.7 CLI
 
 ```bash
-cw inspect run_001
+cw inspect run_001                          # unit / 视图 / token
+cw expand h_18 --run run_001 [--level L2]   # handle 展开（默认原文）
+cw fold u_18 --run run_001 [--level L2]     # 生成折叠视图（缺省按 Policy）
+cw compile run_001 --goal "选型" --budget 3000
 cw manifest run_001 --last
-cw expand h_18 --run run_001
 cw audit run_001
-cw eval --tasks eval/tasks.jsonl --baselines full,truncate,summary
+cw eval --baselines full,truncate,summary,ctxweft --samples 3
 cw demo
 ```
 
