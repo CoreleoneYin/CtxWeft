@@ -30,6 +30,7 @@ packages = ["src/ctxweft"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+addopts = "--basetemp=.pytest_tmp"
 
 [tool.pyright]
 include = ["src", "eval", "examples", "tests"]
