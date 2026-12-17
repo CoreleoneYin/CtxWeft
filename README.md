@@ -61,8 +61,8 @@ cw audit RUN                           # 记忆晋升审计
 
 ```bash
 # 端到端对比（6 方案含 CF-A/CF-B 消融；--samples 3 取均值）
-PYTHONPATH=src uv run python -m eval.run_eval \
-  --baselines full,truncate,summary,ctxweft,ctxweft_no_trust,ctxweft_no_pinned --samples 3
+cw eval --baselines full,truncate,summary,ctxweft,ctxweft_no_trust,ctxweft_no_pinned --samples 3
+# 等价：PYTHONPATH=src uv run python -m eval.run_eval --baselines ... --samples 3
 
 # W2 中期指标（折叠恢复率与压缩比）
 PYTHONPATH=src uv run python -m eval.midterm
