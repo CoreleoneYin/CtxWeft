@@ -295,7 +295,7 @@ class Store:
                         ensure_ascii=False,
                     ),
                     content_hash,
-                    _iso(utcnow()),
+                    _iso(view.created_at),
                 ),
             )
             self._conn.commit()
