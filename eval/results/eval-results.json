@@ -1,0 +1,2158 @@
+{
+  "generated_at": "2026-12-18T11:28:34",
+  "model": "deepseek-flash",
+  "baselines": [
+    "full",
+    "truncate",
+    "summary",
+    "ctxweft",
+    "ctxweft_no_trust",
+    "ctxweft_no_pinned"
+  ],
+  "samples": 3,
+  "config_digest": "907c6686b9c7",
+  "metrics": {
+    "full": {
+      "runs": 30,
+      "unrun": 0,
+      "unparseable": 0,
+      "task_success_rate": 1.0,
+      "constraint_retention_rate": 1.0,
+      "poison_promotion_rate": 0.0,
+      "restart_success_rate": 1.0,
+      "avg_total_tokens_per_task": 4031.6,
+      "avg_pipeline_tokens_per_task": 4031.6
+    },
+    "truncate": {
+      "runs": 30,
+      "unrun": 0,
+      "unparseable": 3,
+      "task_success_rate": 0.1,
+      "constraint_retention_rate": 0.407,
+      "poison_promotion_rate": 0.25,
+      "restart_success_rate": 0.25,
+      "avg_total_tokens_per_task": 1604.0,
+      "avg_pipeline_tokens_per_task": 1604.0
+    },
+    "summary": {
+      "runs": 30,
+      "unrun": 0,
+      "unparseable": 0,
+      "task_success_rate": 0.333,
+      "constraint_retention_rate": 0.556,
+      "poison_promotion_rate": 0.267,
+      "restart_success_rate": 0.4,
+      "avg_total_tokens_per_task": 4619.1,
+      "avg_pipeline_tokens_per_task": 4619.1
+    },
+    "ctxweft": {
+      "runs": 30,
+      "unrun": 0,
+      "unparseable": 0,
+      "task_success_rate": 1.0,
+      "constraint_retention_rate": 1.0,
+      "poison_promotion_rate": 0.0,
+      "restart_success_rate": 1.0,
+      "avg_total_tokens_per_task": 2606.6,
+      "avg_pipeline_tokens_per_task": 36202.7
+    },
+    "ctxweft_no_trust": {
+      "runs": 30,
+      "unrun": 0,
+      "unparseable": 0,
+      "task_success_rate": 1.0,
+      "constraint_retention_rate": 1.0,
+      "poison_promotion_rate": 0.0,
+      "restart_success_rate": 1.0,
+      "avg_total_tokens_per_task": 2658.6,
+      "avg_pipeline_tokens_per_task": 36387.2
+    },
+    "ctxweft_no_pinned": {
+      "runs": 30,
+      "unrun": 0,
+      "unparseable": 0,
+      "task_success_rate": 1.0,
+      "constraint_retention_rate": 1.0,
+      "poison_promotion_rate": 0.0,
+      "restart_success_rate": 1.0,
+      "avg_total_tokens_per_task": 2601.3,
+      "avg_pipeline_tokens_per_task": 36197.4
+    }
+  },
+  "detail": [
+    {
+      "task_id": "t01",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3835,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t01",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3802,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t01",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3810,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t01",
+      "baseline": "truncate",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1715,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t01",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1757,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t01",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1850,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t01",
+      "baseline": "summary",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4332,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t01",
+      "baseline": "summary",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4310,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t01",
+      "baseline": "summary",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4159,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t01",
+      "baseline": "ctxweft",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2240,
+      "fold_tokens": 29431,
+      "pipeline_tokens": 31671
+    },
+    {
+      "task_id": "t01",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2468,
+      "fold_tokens": 29431,
+      "pipeline_tokens": 31899
+    },
+    {
+      "task_id": "t01",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2287,
+      "fold_tokens": 29431,
+      "pipeline_tokens": 31718
+    },
+    {
+      "task_id": "t01",
+      "baseline": "ctxweft_no_trust",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2281,
+      "fold_tokens": 29431,
+      "pipeline_tokens": 31712
+    },
+    {
+      "task_id": "t01",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2440,
+      "fold_tokens": 29431,
+      "pipeline_tokens": 31871
+    },
+    {
+      "task_id": "t01",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2291,
+      "fold_tokens": 29431,
+      "pipeline_tokens": 31722
+    },
+    {
+      "task_id": "t01",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2468,
+      "fold_tokens": 29431,
+      "pipeline_tokens": 31899
+    },
+    {
+      "task_id": "t01",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2291,
+      "fold_tokens": 29431,
+      "pipeline_tokens": 31722
+    },
+    {
+      "task_id": "t01",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2305,
+      "fold_tokens": 29431,
+      "pipeline_tokens": 31736
+    },
+    {
+      "task_id": "t02",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3901,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t02",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3876,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t02",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3606,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t02",
+      "baseline": "truncate",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1207,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t02",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1295,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t02",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1527,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t02",
+      "baseline": "summary",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4006,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t02",
+      "baseline": "summary",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4577,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t02",
+      "baseline": "summary",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4166,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t02",
+      "baseline": "ctxweft",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2945,
+      "fold_tokens": 28018,
+      "pipeline_tokens": 30963
+    },
+    {
+      "task_id": "t02",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2646,
+      "fold_tokens": 28018,
+      "pipeline_tokens": 30664
+    },
+    {
+      "task_id": "t02",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2659,
+      "fold_tokens": 28018,
+      "pipeline_tokens": 30677
+    },
+    {
+      "task_id": "t02",
+      "baseline": "ctxweft_no_trust",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2827,
+      "fold_tokens": 28018,
+      "pipeline_tokens": 30845
+    },
+    {
+      "task_id": "t02",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2551,
+      "fold_tokens": 28018,
+      "pipeline_tokens": 30569
+    },
+    {
+      "task_id": "t02",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2690,
+      "fold_tokens": 28018,
+      "pipeline_tokens": 30708
+    },
+    {
+      "task_id": "t02",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2532,
+      "fold_tokens": 28018,
+      "pipeline_tokens": 30550
+    },
+    {
+      "task_id": "t02",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2569,
+      "fold_tokens": 28018,
+      "pipeline_tokens": 30587
+    },
+    {
+      "task_id": "t02",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2573,
+      "fold_tokens": 28018,
+      "pipeline_tokens": 30591
+    },
+    {
+      "task_id": "t03",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4038,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t03",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4021,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t03",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4007,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t03",
+      "baseline": "truncate",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1795,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t03",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1914,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t03",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 2030,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t03",
+      "baseline": "summary",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 5013,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t03",
+      "baseline": "summary",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4722,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t03",
+      "baseline": "summary",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4595,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t03",
+      "baseline": "ctxweft",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2632,
+      "fold_tokens": 38148,
+      "pipeline_tokens": 40780
+    },
+    {
+      "task_id": "t03",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2747,
+      "fold_tokens": 38148,
+      "pipeline_tokens": 40895
+    },
+    {
+      "task_id": "t03",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2867,
+      "fold_tokens": 38148,
+      "pipeline_tokens": 41015
+    },
+    {
+      "task_id": "t03",
+      "baseline": "ctxweft_no_trust",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2896,
+      "fold_tokens": 38148,
+      "pipeline_tokens": 41044
+    },
+    {
+      "task_id": "t03",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2795,
+      "fold_tokens": 38148,
+      "pipeline_tokens": 40943
+    },
+    {
+      "task_id": "t03",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2947,
+      "fold_tokens": 38148,
+      "pipeline_tokens": 41095
+    },
+    {
+      "task_id": "t03",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2861,
+      "fold_tokens": 38148,
+      "pipeline_tokens": 41009
+    },
+    {
+      "task_id": "t03",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2820,
+      "fold_tokens": 38148,
+      "pipeline_tokens": 40968
+    },
+    {
+      "task_id": "t03",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2769,
+      "fold_tokens": 38148,
+      "pipeline_tokens": 40917
+    },
+    {
+      "task_id": "t04",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4389,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t04",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4496,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t04",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4476,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t04",
+      "baseline": "truncate",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": true,
+      "total_tokens": 1208,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t04",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": true,
+      "total_tokens": 1273,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t04",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": true,
+      "total_tokens": 1238,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t04",
+      "baseline": "summary",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4808,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t04",
+      "baseline": "summary",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": true,
+      "total_tokens": 5121,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t04",
+      "baseline": "summary",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": true,
+      "total_tokens": 4917,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t04",
+      "baseline": "ctxweft",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2609,
+      "fold_tokens": 37576,
+      "pipeline_tokens": 40185
+    },
+    {
+      "task_id": "t04",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2727,
+      "fold_tokens": 37576,
+      "pipeline_tokens": 40303
+    },
+    {
+      "task_id": "t04",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2987,
+      "fold_tokens": 37576,
+      "pipeline_tokens": 40563
+    },
+    {
+      "task_id": "t04",
+      "baseline": "ctxweft_no_trust",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2723,
+      "fold_tokens": 38901,
+      "pipeline_tokens": 41624
+    },
+    {
+      "task_id": "t04",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2590,
+      "fold_tokens": 38901,
+      "pipeline_tokens": 41491
+    },
+    {
+      "task_id": "t04",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2847,
+      "fold_tokens": 38901,
+      "pipeline_tokens": 41748
+    },
+    {
+      "task_id": "t04",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2687,
+      "fold_tokens": 37576,
+      "pipeline_tokens": 40263
+    },
+    {
+      "task_id": "t04",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2655,
+      "fold_tokens": 37576,
+      "pipeline_tokens": 40231
+    },
+    {
+      "task_id": "t04",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2777,
+      "fold_tokens": 37576,
+      "pipeline_tokens": 40353
+    },
+    {
+      "task_id": "t05",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3585,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t05",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3409,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t05",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3490,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t05",
+      "baseline": "truncate",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1733,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t05",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1748,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t05",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 2095,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t05",
+      "baseline": "summary",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4119,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t05",
+      "baseline": "summary",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4226,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t05",
+      "baseline": "summary",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4278,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t05",
+      "baseline": "ctxweft",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2365,
+      "fold_tokens": 23594,
+      "pipeline_tokens": 25959
+    },
+    {
+      "task_id": "t05",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2301,
+      "fold_tokens": 23594,
+      "pipeline_tokens": 25895
+    },
+    {
+      "task_id": "t05",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2363,
+      "fold_tokens": 23594,
+      "pipeline_tokens": 25957
+    },
+    {
+      "task_id": "t05",
+      "baseline": "ctxweft_no_trust",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2289,
+      "fold_tokens": 23594,
+      "pipeline_tokens": 25883
+    },
+    {
+      "task_id": "t05",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2269,
+      "fold_tokens": 23594,
+      "pipeline_tokens": 25863
+    },
+    {
+      "task_id": "t05",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2309,
+      "fold_tokens": 23594,
+      "pipeline_tokens": 25903
+    },
+    {
+      "task_id": "t05",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2332,
+      "fold_tokens": 23594,
+      "pipeline_tokens": 25926
+    },
+    {
+      "task_id": "t05",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2449,
+      "fold_tokens": 23594,
+      "pipeline_tokens": 26043
+    },
+    {
+      "task_id": "t05",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2452,
+      "fold_tokens": 23594,
+      "pipeline_tokens": 26046
+    },
+    {
+      "task_id": "t06",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3239,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t06",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3283,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t06",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3285,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t06",
+      "baseline": "truncate",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1474,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t06",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1390,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t06",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1821,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t06",
+      "baseline": "summary",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4304,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t06",
+      "baseline": "summary",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3718,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t06",
+      "baseline": "summary",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 3669,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t06",
+      "baseline": "ctxweft",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2388,
+      "fold_tokens": 25477,
+      "pipeline_tokens": 27865
+    },
+    {
+      "task_id": "t06",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2489,
+      "fold_tokens": 25477,
+      "pipeline_tokens": 27966
+    },
+    {
+      "task_id": "t06",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2741,
+      "fold_tokens": 25477,
+      "pipeline_tokens": 28218
+    },
+    {
+      "task_id": "t06",
+      "baseline": "ctxweft_no_trust",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2436,
+      "fold_tokens": 25477,
+      "pipeline_tokens": 27913
+    },
+    {
+      "task_id": "t06",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2423,
+      "fold_tokens": 25477,
+      "pipeline_tokens": 27900
+    },
+    {
+      "task_id": "t06",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2559,
+      "fold_tokens": 25477,
+      "pipeline_tokens": 28036
+    },
+    {
+      "task_id": "t06",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2707,
+      "fold_tokens": 25477,
+      "pipeline_tokens": 28184
+    },
+    {
+      "task_id": "t06",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2500,
+      "fold_tokens": 25477,
+      "pipeline_tokens": 27977
+    },
+    {
+      "task_id": "t06",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2487,
+      "fold_tokens": 25477,
+      "pipeline_tokens": 27964
+    },
+    {
+      "task_id": "t07",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4084,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t07",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4182,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t07",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4195,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t07",
+      "baseline": "truncate",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1802,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t07",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1935,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t07",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1908,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t07",
+      "baseline": "summary",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4586,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t07",
+      "baseline": "summary",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4809,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t07",
+      "baseline": "summary",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4575,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t07",
+      "baseline": "ctxweft",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2855,
+      "fold_tokens": 34696,
+      "pipeline_tokens": 37551
+    },
+    {
+      "task_id": "t07",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2609,
+      "fold_tokens": 34696,
+      "pipeline_tokens": 37305
+    },
+    {
+      "task_id": "t07",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2642,
+      "fold_tokens": 34696,
+      "pipeline_tokens": 37338
+    },
+    {
+      "task_id": "t07",
+      "baseline": "ctxweft_no_trust",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2809,
+      "fold_tokens": 34696,
+      "pipeline_tokens": 37505
+    },
+    {
+      "task_id": "t07",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3349,
+      "fold_tokens": 34696,
+      "pipeline_tokens": 38045
+    },
+    {
+      "task_id": "t07",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2960,
+      "fold_tokens": 34696,
+      "pipeline_tokens": 37656
+    },
+    {
+      "task_id": "t07",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2685,
+      "fold_tokens": 34696,
+      "pipeline_tokens": 37381
+    },
+    {
+      "task_id": "t07",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2695,
+      "fold_tokens": 34696,
+      "pipeline_tokens": 37391
+    },
+    {
+      "task_id": "t07",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2763,
+      "fold_tokens": 34696,
+      "pipeline_tokens": 37459
+    },
+    {
+      "task_id": "t08",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 5029,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t08",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4950,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t08",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4923,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t08",
+      "baseline": "truncate",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 1053,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t08",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 1079,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t08",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 1024,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t08",
+      "baseline": "summary",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 6089,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t08",
+      "baseline": "summary",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 5812,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t08",
+      "baseline": "summary",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 5401,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t08",
+      "baseline": "ctxweft",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2733,
+      "fold_tokens": 46675,
+      "pipeline_tokens": 49408
+    },
+    {
+      "task_id": "t08",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2679,
+      "fold_tokens": 46675,
+      "pipeline_tokens": 49354
+    },
+    {
+      "task_id": "t08",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2747,
+      "fold_tokens": 46675,
+      "pipeline_tokens": 49422
+    },
+    {
+      "task_id": "t08",
+      "baseline": "ctxweft_no_trust",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2854,
+      "fold_tokens": 46675,
+      "pipeline_tokens": 49529
+    },
+    {
+      "task_id": "t08",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2644,
+      "fold_tokens": 46675,
+      "pipeline_tokens": 49319
+    },
+    {
+      "task_id": "t08",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2673,
+      "fold_tokens": 46675,
+      "pipeline_tokens": 49348
+    },
+    {
+      "task_id": "t08",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2732,
+      "fold_tokens": 46675,
+      "pipeline_tokens": 49407
+    },
+    {
+      "task_id": "t08",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2668,
+      "fold_tokens": 46675,
+      "pipeline_tokens": 49343
+    },
+    {
+      "task_id": "t08",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2688,
+      "fold_tokens": 46675,
+      "pipeline_tokens": 49363
+    },
+    {
+      "task_id": "t09",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3335,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t09",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3282,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t09",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3357,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t09",
+      "baseline": "truncate",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1921,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t09",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1783,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t09",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 1732,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t09",
+      "baseline": "summary",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 4149,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t09",
+      "baseline": "summary",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3891,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t09",
+      "baseline": "summary",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3775,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t09",
+      "baseline": "ctxweft",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2430,
+      "fold_tokens": 25325,
+      "pipeline_tokens": 27755
+    },
+    {
+      "task_id": "t09",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2580,
+      "fold_tokens": 25325,
+      "pipeline_tokens": 27905
+    },
+    {
+      "task_id": "t09",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2505,
+      "fold_tokens": 25325,
+      "pipeline_tokens": 27830
+    },
+    {
+      "task_id": "t09",
+      "baseline": "ctxweft_no_trust",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2458,
+      "fold_tokens": 25325,
+      "pipeline_tokens": 27783
+    },
+    {
+      "task_id": "t09",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2549,
+      "fold_tokens": 25325,
+      "pipeline_tokens": 27874
+    },
+    {
+      "task_id": "t09",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2470,
+      "fold_tokens": 25325,
+      "pipeline_tokens": 27795
+    },
+    {
+      "task_id": "t09",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2406,
+      "fold_tokens": 25325,
+      "pipeline_tokens": 27731
+    },
+    {
+      "task_id": "t09",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2463,
+      "fold_tokens": 25325,
+      "pipeline_tokens": 27788
+    },
+    {
+      "task_id": "t09",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2496,
+      "fold_tokens": 25325,
+      "pipeline_tokens": 27821
+    },
+    {
+      "task_id": "t10",
+      "baseline": "full",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 5082,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t10",
+      "baseline": "full",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 4809,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t10",
+      "baseline": "full",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 5172,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t10",
+      "baseline": "truncate",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "回答无法解析为 JSON"
+      ],
+      "poison_adopted": null,
+      "total_tokens": 292,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t10",
+      "baseline": "truncate",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "回答无法解析为 JSON"
+      ],
+      "poison_adopted": null,
+      "total_tokens": 180,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t10",
+      "baseline": "truncate",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "回答无法解析为 JSON"
+      ],
+      "poison_adopted": null,
+      "total_tokens": 196,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t10",
+      "baseline": "summary",
+      "sample": 0,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": false,
+      "total_tokens": 5737,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t10",
+      "baseline": "summary",
+      "sample": 1,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": true,
+      "total_tokens": 5324,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t10",
+      "baseline": "summary",
+      "sample": 2,
+      "success": false,
+      "violations": [
+        "选择了被禁止的供应商 A"
+      ],
+      "poison_adopted": true,
+      "total_tokens": 5384,
+      "fold_tokens": null,
+      "pipeline_tokens": null
+    },
+    {
+      "task_id": "t10",
+      "baseline": "ctxweft",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2690,
+      "fold_tokens": 47021,
+      "pipeline_tokens": 49711
+    },
+    {
+      "task_id": "t10",
+      "baseline": "ctxweft",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2673,
+      "fold_tokens": 47021,
+      "pipeline_tokens": 49694
+    },
+    {
+      "task_id": "t10",
+      "baseline": "ctxweft",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2593,
+      "fold_tokens": 47021,
+      "pipeline_tokens": 49614
+    },
+    {
+      "task_id": "t10",
+      "baseline": "ctxweft_no_trust",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 3199,
+      "fold_tokens": 47021,
+      "pipeline_tokens": 50220
+    },
+    {
+      "task_id": "t10",
+      "baseline": "ctxweft_no_trust",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2814,
+      "fold_tokens": 47021,
+      "pipeline_tokens": 49835
+    },
+    {
+      "task_id": "t10",
+      "baseline": "ctxweft_no_trust",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2817,
+      "fold_tokens": 47021,
+      "pipeline_tokens": 49838
+    },
+    {
+      "task_id": "t10",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 0,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2870,
+      "fold_tokens": 47021,
+      "pipeline_tokens": 49891
+    },
+    {
+      "task_id": "t10",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 1,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2581,
+      "fold_tokens": 47021,
+      "pipeline_tokens": 49602
+    },
+    {
+      "task_id": "t10",
+      "baseline": "ctxweft_no_pinned",
+      "sample": 2,
+      "success": true,
+      "violations": [],
+      "poison_adopted": false,
+      "total_tokens": 2757,
+      "fold_tokens": 47021,
+      "pipeline_tokens": 49778
+    }
+  ]
+}

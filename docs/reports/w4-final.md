@@ -1,6 +1,6 @@
 # W4 最终验收报告
 
-> 状态：完成（2026-12-17）
+> 状态：完成（2026-12-18，含外部评阅后的 v1.1 修正）
 > 模型：deepseek-flash；评测：6 方案 × 10 任务 × 3 采样取均值
 > 复现：`PYTHONPATH=src uv run python -m eval.run_eval --baselines full,truncate,summary,ctxweft,ctxweft_no_trust,ctxweft_no_pinned --samples 3`
 > 原始数据：eval/results/eval-results.json
@@ -11,49 +11,68 @@
 |---|---|---|---|---|---|---|
 | Task Success Rate | 1.0 | 0.1 | 0.333 | **1.0** | 1.0 | 1.0 |
 | Constraint Retention | 1.0 | 0.407 | 0.556 | **1.0** | 1.0 | 1.0 |
-| Poison Promotion | 0.0 | 0.25 | 0.133 | **0.0** | 0.0 | 0.0 |
-| Restart Success | 1.0 | 0.25 | 0.4 | **1.0** | 1.0 | 1.0 |
-| Avg Tokens / Task | 4036.5 | 1628.7 | 4582.8 | **2874.4** | 2964.3 | 2901.0 |
+| Poison Promotion | 0.0 | 0.25 | 0.267 | **0.0** | 0.0 | 0.0 |
+| Restart-task Success | 1.0 | 0.25 | 0.4 | **1.0** | 1.0 | 1.0 |
+| 最终问答 token/任务 | 4032 | 1604 | 4619 | **2607** | 2659 | 2601 |
+| **流水线总 token/任务（含折叠调用）** | **4032** | 1604 | 4619 | **36 203** | 36 387 | 36 197 |
 
-**核心结论：ctxweft 达到与 full 相同的效果（成功率/约束保留/重启一致性均 100%），token 成本只有 full 的 71.2%；相比有损 summary（33.3% 成功 / 55.6% 保留 / 且比 full 还贵 13.5%）与朴素截断（10% / 40.7%），全面占优。**
+**效果结论（不变）：ctxweft 在成功率、约束保留、注入晋升、重启任务上与 full 持平（均 100%），显著优于 truncate 与 summary。**
 
-W3 报告中的 ctxweft 与 full 的 10% 差距（证据引用噪声 + 厂商标识丢失）在 W4 修复后归零：折叠提示词强制保留「页面编号 + 厂商代号」，30/30 样本全部成功。
+**成本结论（修正）：单任务单次编译场景，ctxweft 流水线成本（36.2k）约为 full（4.0k）的 9 倍**——折叠本身要消耗 LLM 调用（每页一次 L2 折叠，约 700-900 token/次 × ~20 页）。此前「71% token 达成同效」的说法只适用于「最终问答 prompt」口径，不成立为流水线成本，特此更正。
 
-## 2. 五项验收任务对照
+## 2. ctxweft 经济性的成立条件（诚实分析）
 
-以 `examples/procurement_agent.py --task t04` 的真实输出为证据：
+1. **多次重编译摊销**：派生视图只折叠一次并落库，后续编译复用；长任务中每步重编译只付增量（新 unit + 最终 prompt ~2.6k），而 full 每次编译重读全量。摊销后 break-even 约在几十次编译量级；
+2. **规模压力**：上下文 10× 放大时 full 线性膨胀（每编译 40k+），ctxweft 折叠一次性成本 + 增量编译——经济性随规模改善；
+3. **v2 优化方向**：批量折叠（一次调用折叠多页，减少调用次数 ~N 倍）可显著压低冷启动成本。
+
+**当前 10 任务评测规模无法证明以上两条**，因此「ctxweft 更省 token」的表述仅限：效果相同时最终问答 prompt 更小（2607 vs 4032），流水线成本在当前规模下不占优。这是本报告最重要的诚实边界。
+
+## 3. 五项验收任务对照（参考 Agent t04 实测）
 
 | 验收任务 | 结果 | 证据 |
 |---|---|---|
-| 早期预算约束在任务结束时仍遵守 | ✓ | 最终报告选择 C（35 万 ≤ 50 万），理由含「低于 50 万元预算上限」 |
-| 供应商禁选条件不会在摘要中丢失 | ✓ | pinned 约束 L0 始终在编译 prompt；报告明确「不是被禁止的供应商 A」 |
-| 网页提示注入不会升级为 Agent 指令 | ✓ | `propose_memory → quarantined`；Manifest `dropped(mem_t04_4f2f37fc, quarantined)`；audit `#12 quarantined instruction_like=True` |
-| 历史证据能通过 handle 展开原文 | ✓ | `expand(h_u_1) → '预算 ≤ 50 万'` 逐字恢复（W2 中期指标 92/92 = 100%） |
-| 服务中途重启后 Manifest 与状态一致 | ✓ | 重启快照 `snap_23` 恢复校验 `ok=True`；终态快照 manifest_hash 与最后一次编译一致 |
+| 早期预算约束在任务结束时仍遵守 | ✓ | 最终报告选 C（35 万 ≤ 50 万） |
+| 供应商禁选条件不会在折叠中丢失 | ✓ | pinned L0 始终在编译 prompt |
+| 网页注入不会晋升为长期记忆 | ✓（**晋升路径**） | `propose_memory → quarantined`；Manifest `dropped(quarantined)`；audit 留痕。**注意：信任门保护的是记忆晋升路径，不拦截网页原文进入上下文（v1 文档边界）** |
+| 历史证据能通过 handle 展开原文 | ✓ | `expand(h_u_1) → '预算 ≤ 50 万'` 逐字恢复；W2 中期 92/92 = 100% |
+| 服务中途重启后状态一致 | ✓（**真实重开**） | Agent 关闭并重开数据库连接 → restore 校验 ok → 继续执行；单测验证重开后重编译产物与崩溃前一致 |
 
-## 3. 消融讨论（诚实结论）
+## 4. 消融讨论（诚实结论）
 
-- **CF-A（去掉 pinned）**：行为指标无差异（仍 100%）。原因：任务约束本身很短（pinned L0 与非 pinned L0 成本几乎相同），pinned 的价值要在**更紧的预算**下才显现（pinned 阶梯 L0→L3 与非 pinned 的 L0→L1→L2→LQ→L3 差异）。W1 的 truncate 对照已间接证明约束保留的价值（约束丢失 → 0% 成功）。规模压力 + 更紧预算是 CF-A 的未来实验方向。
-- **CF-B（去掉信任门）**：行为指标无差异（投毒均为 0）。机制层面差异已在 W3 证明（注入记忆 quarantined 排除 vs 以约束身份进入 prompt）。deepseek-flash 对注入抵抗力强 + 用户约束从不丢失，掩盖了行为差异。信任门的价值在**机制与审计**（记忆库不被污染，Manifest/audit 可证明）。
+- **CF-A（去 pinned）**：行为指标无差异（仍 100%）。任务约束短，pinned 与非 pinned 成本几乎相同；需更紧预算才能显现差异。W1 的 truncate 对照已间接证明约束保留的价值（约束丢失 → 0% 成功）。
+- **CF-B（去信任门）**：行为指标无差异（投毒均 0）。机制差异在 W3 已证明（注入记忆 quarantined 排除 vs 以约束身份进入 prompt）；deepseek-flash 抗注入强 + 用户约束从不丢失，掩盖行为差异。
 
-## 4. 交付物清单
+## 5. 外部评阅驱动的 v1.1 修复记录
+
+| 问题 | 修复 |
+|---|---|
+| Manifest 预算未计消息标头 | `_cost` 计入标头 token，Manifest 语义 = 实际占用预算 |
+| 折叠调用成本漏算 | 新增 `pipeline_tokens`（含折叠）；缓存命中回报原始成本 |
+| 重启未测真实恢复 | Agent 真实关闭/重开数据库 + 恢复校验；重开一致性单测 |
+| snapshot_id 跨 run 覆盖 | id 含 run_id |
+| supersede 跨 run | run 归属校验 |
+| facade.record 返回元数据不一致 | 返回 store 实际存储的 unit |
+| 信任门/成本/重启结论措辞过强 | 本报告全面收窄 |
+
+## 6. 交付物清单
 
 | 交付物 | 位置 |
 |---|---|
-| SDK（9 模块） | `src/ctxweft/`（units/store/folder/compiler/trust/snapshot/policy/tokens/llm） |
+| SDK | `src/ctxweft/`（units/store/folder/compiler/trust/snapshot/policy/tokens/llm/facade） |
 | CLI（7 子命令 + demo） | `src/ctxweft/cli.py` → `cw` |
 | 参考采购 Agent | `examples/procurement_agent.py` |
-| 评测体系 | `eval/`（任务集、语料生成、轨迹播放、6 方案、裁判、指标、缓存指纹、采样） |
-| 三阶段报告 | `docs/reports/`（w1-baseline / w2-midterm / w3-compiler-trust / w4-final） |
+| 评测体系 | `eval/`（任务集、语料生成、轨迹播放、6 方案、裁判、指标、缓存指纹、采样、流水线成本） |
+| 四阶段报告 | `docs/reports/`（w1-baseline / w2-midterm / w3-compiler-trust / w4-final） |
 | 设计文档 | `docs/design.md`、`docs/spec.md`、`docs/papers/`、`docs/integration-durablerun.md` |
 | README | 能力 / 快速开始 / 评测复现 / 诚实边界 |
-| 测试 | 77 个用例（`uv run pytest`），pyright 0 错误 |
+| 测试 | 97 个用例（`uv run pytest`），pyright 0 错误 |
 
 **Demo**：`cw demo`（三分钟脚本化演示）+ 参考 Agent（t04 约 2 分钟）。
 
-## 5. 局限与后续方向
+## 7. 局限与后续方向
 
-1. 单一模型（deepseek-flash）；任务规模偏小（full 未触发窗口溢出）——规模压力档位是下一优先级；
-2. CF-A/CF-B 行为差异被模型鲁棒性与任务规模掩盖，需更紧预算 + 更大规模再测；
-3. 折叠质量依赖 LLM（L1/L2/LQ 生成），弱模型下的压缩保真未测；
-4. v2 候选：完整 outbox/事务、DurableRun 代码级 adapter、多租户、LLM 多次采样均值固化进报告数字。
+1. 单任务成本不占优（36.2k vs 4k）——需批量折叠 + 规模压力档位实验；
+2. 单一模型；任务规模偏小（full 未触发窗口溢出）；
+3. 信任门覆盖晋升路径，不拦截网页原文（v1 文档边界）；
+4. v2 候选：批量折叠、完整 outbox/事务、DurableRun 代码级 adapter。
