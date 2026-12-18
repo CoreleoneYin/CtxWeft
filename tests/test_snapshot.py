@@ -32,8 +32,8 @@ def test_take_snapshot_captures_seq_and_manifest(tmp_path):
 def test_snapshot_ids_do_not_collide_across_runs(tmp_path):
     """同一事件序下，不同 run 的快照不得互相覆盖（回归）。"""
     with Store(tmp_path / "c.db") as s:
-        s.record(make_unit(unit_id="a1", run_id="ra"), "内容A")
-        s.record(make_unit(unit_id="b1", run_id="rb"), "内容B")
+        s.record(make_unit(unit_id="a1", run_id="ra", content="内容A"), "内容A")
+        s.record(make_unit(unit_id="b1", run_id="rb", content="内容B"), "内容B")
         snap_a = Snapshotter(s).take("ra")
         snap_b = Snapshotter(s).take("rb")
         assert snap_a.snapshot_id != snap_b.snapshot_id

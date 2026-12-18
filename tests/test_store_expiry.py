@@ -48,8 +48,8 @@ def test_supersede_rejects_cross_run(tmp_path):
     import pytest
 
     with Store(tmp_path / "c.db") as s:
-        s.record(make_unit(unit_id="u_a", run_id="ra"), "内容A")
-        s.record(make_unit(unit_id="u_b", run_id="rb"), "内容B")
+        s.record(make_unit(unit_id="u_a", run_id="ra", content="内容A"), "内容A")
+        s.record(make_unit(unit_id="u_b", run_id="rb", content="内容B"), "内容B")
         with pytest.raises(ValueError):
             s.supersede("u_a", by_unit_id="u_b")
         with pytest.raises(ValueError):
