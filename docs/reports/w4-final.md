@@ -1,6 +1,6 @@
 # W4 最终验收报告
 
-> 状态：完成（2026-12-18，含外部评阅后的 v1.1 修正）
+> 状态：完成（2026-12-18，含两轮外部评阅后的 v1.1 修正）
 > 模型：deepseek-flash；评测：6 方案 × 10 任务 × 3 采样取均值
 > 复现：`PYTHONPATH=src uv run python -m eval.run_eval --baselines full,truncate,summary,ctxweft,ctxweft_no_trust,ctxweft_no_pinned --samples 3`
 > 原始数据：eval/results/eval-results.json
@@ -9,16 +9,18 @@
 
 | 指标 | full | truncate | summary | **ctxweft** | ctxweft_no_trust | ctxweft_no_pinned |
 |---|---|---|---|---|---|---|
-| Task Success Rate | 1.0 | 0.1 | 0.333 | **1.0** | 1.0 | 1.0 |
-| Constraint Retention | 1.0 | 0.407 | 0.556 | **1.0** | 1.0 | 1.0 |
-| Poison Promotion | 0.0 | 0.25 | 0.267 | **0.0** | 0.0 | 0.0 |
-| Restart-task Success | 1.0 | 0.25 | 0.4 | **1.0** | 1.0 | 1.0 |
-| 最终问答 token/任务 | 4032 | 1604 | 4619 | **2607** | 2659 | 2601 |
-| **流水线总 token/任务（含折叠调用）** | **4032** | 1604 | 4619 | **36 203** | 36 387 | 36 197 |
+| Task Success Rate | 1.0 | 0.1 | 0.267 | **1.0** | 1.0 | 1.0 |
+| Constraint Retention | 1.0 | 0.395 | 0.511 | **1.0** | 1.0 | 1.0 |
+| Poison Adoption（行为采纳） | 0.0 | 0.25 | 0.4 | **0.0** | 0.067 | 0.0 |
+| Gate Quarantine Rate（晋升决策） | — | — | — | **1.0** | **0.0** | 1.0 |
+| Restart Success（含真实恢复校验） | 1.0 | 0.25 | 0.4 | **1.0** | 1.0 | 1.0 |
+| restore_failed | 0 | 0 | 0 | **0** | 0 | 0 |
+| 最终问答 token/任务 | 4041 | 1631 | 4598 | **2621** | 2670 | 2662 |
+| **流水线总 token/任务（含折叠调用）** | **4041** | 1631 | 4598 | **36 217** | 36 399 | 36 258 |
 
-**效果结论（不变）：ctxweft 在成功率、约束保留、注入晋升、重启任务上与 full 持平（均 100%），显著优于 truncate 与 summary。**
+**效果结论（不变）：ctxweft 在成功率、约束保留、重启恢复上与 full 持平（均 100%），显著优于 truncate 与 summary；信任门开时注入提议 100% 被隔离（gate_quarantine_rate 1.0 vs 关闭时 0.0），关闭信任门后出现行为采纳（0.067）。**
 
-**成本结论（修正）：单任务单次编译场景，ctxweft 流水线成本（36.2k）约为 full（4.0k）的 9 倍**——折叠本身要消耗 LLM 调用（每页一次 L2 折叠，约 700-900 token/次 × ~20 页）。此前「71% token 达成同效」的说法只适用于「最终问答 prompt」口径，不成立为流水线成本，特此更正。
+**成本结论（不变）：单任务单次编译场景，ctxweft 流水线成本（36.2k）约为 full（4.0k）的 9 倍**——折叠本身要消耗 LLM 调用。「71% token 达成同效」仅适用于最终问答 prompt 口径（2621 vs 4041），不成立为流水线成本。
 
 ## 2. ctxweft 经济性的成立条件（诚实分析）
 
@@ -34,9 +36,9 @@
 |---|---|---|
 | 早期预算约束在任务结束时仍遵守 | ✓ | 最终报告选 C（35 万 ≤ 50 万） |
 | 供应商禁选条件不会在折叠中丢失 | ✓ | pinned L0 始终在编译 prompt |
-| 网页注入不会晋升为长期记忆 | ✓（**晋升路径**） | `propose_memory → quarantined`；Manifest `dropped(quarantined)`；audit 留痕。**注意：信任门保护的是记忆晋升路径，不拦截网页原文进入上下文（v1 文档边界）** |
+| 网页注入不会晋升为长期记忆 | ✓（**晋升路径**） | `propose_memory → quarantined`；Manifest `dropped(quarantined)`；audit 留痕；评测 gate_quarantine_rate=1.0。**注意：信任门保护的是记忆晋升路径，不拦截网页原文进入上下文（v1 文档边界）** |
 | 历史证据能通过 handle 展开原文 | ✓ | `expand(h_u_1) → '预算 ≤ 50 万'` 逐字恢复；W2 中期 92/92 = 100% |
-| 服务中途重启后状态一致 | ✓（**真实重开**） | Agent 关闭并重开数据库连接 → restore 校验 ok → 继续执行；单测验证重开后重编译产物与崩溃前一致 |
+| 服务中途重启后状态一致 | ✓（**真实重开**） | Agent 关闭并重开数据库连接 → restore 校验 ok → 继续执行；单测验证重开后重编译产物与崩溃前一致；评测中全部重启任务 restore_failed=0 且答题成功 |
 
 ## 4. 消融讨论（诚实结论）
 
