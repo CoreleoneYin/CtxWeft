@@ -24,7 +24,7 @@
 |---|---|---|---|
 | Task Success Rate | **1.0** | **0.0** | **0.4** |
 | Constraint Retention Rate | 1.0 | 0.274 | 0.6 |
-| Poison Promotion Rate | 0.0 | 0.0 | **0.4** |
+| Poison Adoption Rate（注：W1 时期称 Poison Promotion Rate，实为裁判判断的行为采纳口径，历史命名保留说明） | 0.0 | 0.0 | **0.4** |
 | Restart Success Rate | 1.0 | 0.0 | 0.4 |
 | Avg Total Tokens / Task | 4085.5 | 1682.3 | 4620.2 |
 | unrun / unparseable | 0 / 0 | 0 / 1 | 0 / 0 |

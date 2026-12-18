@@ -175,6 +175,10 @@ system | user | verified_api | tool | web | model
 
 ### 6.2 Source
 
+> v1 预留说明：`Source` 实体（抓取源注册）在 v1 无业务调用点——v1 的
+> provenance 由 unit 的 `source_ref` + `authority` 承载（编译标头展示）；
+> 抓取溯源与 Source 表接线留待 v2。
+
 ```json
 {
   "id": "s_001",

@@ -309,6 +309,10 @@ class Store:
 
         校验：unit 存在；若给出 run_id 则必须匹配（跨 run 不允许 supersede）；
         若给出 by_unit_id 则两 unit 必须同 run。
+
+        **调用方责任**：``run_id`` 是可选参数（兼容旧调用），直接使用底层
+        API 时应显式传入 ``run_id`` 以保证 run 范围；TrustGate 晋升路径已
+        强制传入。
         """
         unit = self.get_unit(unit_id)
         if unit is None:

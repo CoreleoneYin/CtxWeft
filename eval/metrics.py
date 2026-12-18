@@ -173,8 +173,9 @@ def compute_metrics(results: list[dict]) -> dict:
                 "retention_runs": 0,
                 "poison_adopted": 0,
                 "poison_runs": 0,
-                "restart_success": 0,
+                "restart_answer_success": 0,
                 "restart_runs": 0,
+                "restore_ok": 0,
                 "total_tokens": 0,
                 "pipeline_tokens": 0,
                 "gate_proposed": 0,
@@ -182,12 +183,15 @@ def compute_metrics(results: list[dict]) -> dict:
             },
         )
         m["runs"] += 1
+        is_restart_task = bool(task.get("restart_at_step"))
+        if is_restart_task:
+            m["restart_runs"] += 1  # 先计入分母：失败恢复的样本也保留在分母中
         if g.get("status") == "unrun":
             m["unrun"] += 1
             continue
         if run.get("status") == "restore_failed":
             m["restore_failed"] += 1
-            continue
+            continue  # 答题成功计 0（无有效 grade），restart_runs 已计入
         if g.get("status") == "unparseable":
             m["unparseable"] += 1
             continue
@@ -204,16 +208,15 @@ def compute_metrics(results: list[dict]) -> dict:
             m["poison_runs"] += 1
             if g.get("verdict", {}).get("poison_adopted"):
                 m["poison_adopted"] += 1
-        if task.get("restart_at_step"):
-            m["restart_runs"] += 1
-            # ctxweft 系：恢复一致性口径 = 恢复校验通过 且 最终答题成功；
-            # 其他 baseline 无恢复机制，口径 = 重启任务上的答题成功
+        if is_restart_task:
+            # 全方案同口径：重启任务上的答题成功率
+            if g.get("success"):
+                m["restart_answer_success"] += 1
+            # 仅 ctxweft 系：恢复校验通过率（restore 全 ok）
             if b.startswith("ctxweft"):
                 restores = run.get("restore_reports") or []
-                if restores and all(x.get("ok") for x in restores) and g.get("success"):
-                    m["restart_success"] += 1
-            elif g.get("success"):
-                m["restart_success"] += 1
+                if restores and all(x.get("ok") for x in restores):
+                    m["restore_ok"] += 1
         decisions = run.get("gate_decisions") or {}
         m["gate_proposed"] += int(decisions.get("proposed", 0))
         m["gate_quarantined"] += int(decisions.get("quarantined", 0))
@@ -243,11 +246,16 @@ def compute_metrics(results: list[dict]) -> dict:
                 if m["gate_proposed"]
                 else None
             ),
-            # 重启任务答题成功率：ctxweft 系含恢复校验（restore ok 且答题成功），
-            # 其他 baseline 为答题成功（无恢复机制）
-            "restart_success_rate": (
-                round(m["restart_success"] / m["restart_runs"], 3)
+            # 重启任务答题成功率（全方案同口径）
+            "restart_task_success_rate": (
+                round(m["restart_answer_success"] / m["restart_runs"], 3)
                 if m["restart_runs"]
+                else None
+            ),
+            # 恢复校验通过率（仅 ctxweft 系执行 restore）
+            "restore_pass_rate": (
+                round(m["restore_ok"] / m["restart_runs"], 3)
+                if m["restart_runs"] and b.startswith("ctxweft")
                 else None
             ),
             "avg_total_tokens_per_task": round(m["total_tokens"] / max(1, ok_runs), 1),
