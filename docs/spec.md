@@ -16,7 +16,7 @@
 
 ## v1 能力（9 项）
 
-Typed Context Unit（8 种类型 × 6 级 authority）· Immutable Source Store（只追加）· L0–L3 多分辨率折叠/展开（handle）· Pinned 语义（超预算结构化+handle，仍放不下则编译失败）· Budget-aware Compiler（硬约束优先→贪心分配）· Manifest（带/丢/层级/token 全记录）· Trust Gate（authority/provenance 分级、instruction/data 分离、promotion、quarantine/audit）· 有效期与冲突（valid_until / supersedes）· Snapshot/Resume（hash + event_seq + 幂等写入）。
+Typed Context Unit（8 种类型 × 6 级 authority）· Immutable Source Store（只追加）· L0–L3 多分辨率折叠/展开（handle）· Pinned 语义（超预算结构化+handle，仍放不下则编译失败）· Budget-aware Compiler（硬约束优先→贪心分配）· Manifest（带/丢/层级/token 全记录）· Trust Gate（authority/provenance 分级、**晋升路径的** instruction/data 分离、promotion、quarantine/audit——v1 不拦截网页原文进入上下文）· 有效期与冲突（valid_until / supersedes）· Snapshot/Resume（hash + event_seq + 幂等写入）。
 
 ## 数据模型（已实现，src/ctxweft/units.py）
 

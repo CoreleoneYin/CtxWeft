@@ -73,7 +73,7 @@ cw eval --baselines full,truncate,summary,ctxweft,ctxweft_no_trust,ctxweft_no_pi
 PYTHONPATH=src uv run python -m eval.midterm
 ```
 
-测试：`uv run pytest`（77 个用例）；类型检查：`uv run pyright src eval tests examples`。
+测试：`uv run pytest`（97 个用例）；类型检查：`uv run pyright src eval tests examples`。
 
 ## 目录
 

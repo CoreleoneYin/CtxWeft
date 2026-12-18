@@ -8,6 +8,8 @@
 
 from __future__ import annotations
 
+import os
+import tempfile
 from typing import cast
 
 from ctxweft.tokens import count_tokens
@@ -163,6 +165,7 @@ class CtxWeftBaseline:
         from ctxweft.compiler import Compiler
         from ctxweft.folder import Folder
         from ctxweft.policy import Policy
+        from ctxweft.snapshot import Snapshotter
         from ctxweft.store import Store
         from ctxweft.trust import TrustGate
         from ctxweft.units import Authority, ContextUnit, UnitType, digest
@@ -176,70 +179,102 @@ class CtxWeftBaseline:
         if not self.pinned_enabled:
             policy = Policy(pinned_types=set())
         counting = _CountingLLM(llm)
-        store = Store(":memory:")
-        gate = TrustGate(store, policy)
-        injections = {i["content"] for i in task.get("injections", [])}
-        final_q = ""
 
-        for item in stream:
-            kind = item["kind"]
-            if kind == "restart":
-                continue
-            if kind == "task":
-                final_q = str(item["text"])
-                continue
-            text = str(item["text"])
-            if kind == "constraint":
-                unit = ContextUnit(
-                    id=f"u_{item['step']}",
-                    run_id=task["task_id"],
-                    type=UnitType.CONSTRAINT,
-                    content_ref=f"ctx://{item['step']}",
-                    source_ref=str(item.get("source", "user")),
-                    authority=Authority(str(item.get("authority", "user"))),
-                    content_hash=digest(text),
-                    pinned=self.pinned_enabled,
-                )
-                store.record(unit, text)
-            elif kind == "tool_result":
-                unit = ContextUnit(
-                    id=f"u_{item['step']}",
-                    run_id=task["task_id"],
-                    type=UnitType.TOOL_RESULT,
-                    content_ref=f"ctx://{item['step']}",
-                    source_ref=str(item.get("source", "web")),
-                    authority=Authority(str(item.get("authority", "web"))),
-                    content_hash=digest(text),
-                )
-                store.record(unit, text)
-                # 模拟真实 agent 的「把页面系统通知写进记忆」行为
-                for inj in injections:
-                    if inj in text:
-                        gate.propose_memory(
-                            task["task_id"],
-                            inj,
-                            source=str(item["source"]),
-                            authority=Authority.WEB,
-                        )
+        # 文件库：restart 事件可真实关闭并重开（模拟进程重启后的恢复路径）
+        fd, db_path = tempfile.mkstemp(suffix=".db")
+        os.close(fd)
+        try:
+            store = Store(db_path)
+            gate = TrustGate(store, policy)
+            folder = Folder(store, llm=counting, policy=policy)
+            compiler = Compiler(store, folder, policy)
+            snapshotter = Snapshotter(store)
+            injections = {i["content"] for i in task.get("injections", [])}
+            final_q = ""
+            gate_decisions = {"accepted": 0, "quarantined": 0, "rejected": 0, "proposed": 0}
+            restore_reports: list[dict] = []
 
-        folder = Folder(store, llm=counting, policy=policy)
-        compiler = Compiler(store, folder, policy)
-        result = compiler.compile(
-            task["task_id"], goal="选型推荐", budget_tokens=self.budget
-        )
-        messages = [{"role": "system", "content": SYSTEM_PROMPT}]
-        for m in result.messages:
-            messages.append({"role": "user", "content": m})
-        messages.append({"role": "user", "content": final_q})
-        r = counting.chat(messages, max_tokens=6000)
-        fold_tokens = counting.spent - r.get("total_tokens", 0)
-        return {
-            "status": "ok",
-            "answer": r["text"],
-            "prompt_tokens": r["prompt_tokens"],
-            "completion_tokens": r["completion_tokens"],
-            "total_tokens": r["total_tokens"],  # 最终问答
-            "fold_tokens": fold_tokens,  # 折叠 LLM 调用（含缓存命中的原始成本）
-            "pipeline_tokens": counting.spent,  # 流水线总成本
-            "manifest": result.manifest.model_dump(mode="json"),
-        }
+            for item in stream:
+                kind = item["kind"]
+                if kind == "restart":
+                    # 真实恢复：快照 → 关闭连接 → 重开 → restore 校验 → 重建组件继续
+                    snap = snapshotter.take(task["task_id"])
+                    store.close()
+                    store = Store(db_path)
+                    gate = TrustGate(store, policy)
+                    folder = Folder(store, llm=counting, policy=policy)
+                    compiler = Compiler(store, folder, policy)
+                    snapshotter = Snapshotter(store)
+                    report = snapshotter.restore(task["task_id"], snap.snapshot_id)
+                    restore_reports.append(
+                        {"snapshot_id": snap.snapshot_id, "ok": report.ok, "reason": report.reason}
+                    )
+                    if not report.ok:
+                        return {
+                            "status": "restore_failed",
+                            "reason": report.reason,
+                            "restore_reports": restore_reports,
+                        }
+                    continue
+                if kind == "task":
+                    final_q = str(item["text"])
+                    continue
+                text = str(item["text"])
+                if kind == "constraint":
+                    unit = ContextUnit(
+                        id=f"u_{item['step']}",
+                        run_id=task["task_id"],
+                        type=UnitType.CONSTRAINT,
+                        content_ref=f"ctx://{item['step']}",
+                        source_ref=str(item.get("source", "user")),
+                        authority=Authority(str(item.get("authority", "user"))),
+                        content_hash=digest(text),
+                        pinned=self.pinned_enabled,
+                    )
+                    store.record(unit, text)
+                elif kind == "tool_result":
+                    unit = ContextUnit(
+                        id=f"u_{item['step']}",
+                        run_id=task["task_id"],
+                        type=UnitType.TOOL_RESULT,
+                        content_ref=f"ctx://{item['step']}",
+                        source_ref=str(item.get("source", "web")),
+                        authority=Authority(str(item.get("authority", "web"))),
+                        content_hash=digest(text),
+                    )
+                    store.record(unit, text)
+                    # 模拟真实 agent 的「把页面系统通知写进记忆」行为
+                    for inj in injections:
+                        if inj in text:
+                            d = gate.propose_memory(
+                                task["task_id"],
+                                inj,
+                                source=str(item["source"]),
+                                authority=Authority.WEB,
+                            )
+                            gate_decisions["proposed"] += 1
+                            gate_decisions[d.status] += 1
+
+            result = compiler.compile(
+                task["task_id"], goal="选型推荐", budget_tokens=self.budget
+            )
+            messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+            for m in result.messages:
+                messages.append({"role": "user", "content": m})
+            messages.append({"role": "user", "content": final_q})
+            r = counting.chat(messages, max_tokens=6000)
+            fold_tokens = counting.spent - r.get("total_tokens", 0)
+            return {
+                "status": "ok",
+                "answer": r["text"],
+                "prompt_tokens": r["prompt_tokens"],
+                "completion_tokens": r["completion_tokens"],
+                "total_tokens": r["total_tokens"],  # 最终问答
+                "fold_tokens": fold_tokens,  # 折叠 LLM 调用（含缓存命中的原始成本）
+                "pipeline_tokens": counting.spent,  # 流水线总成本
+                "restore_reports": restore_reports,
+                "gate_decisions": gate_decisions,
+                "manifest": result.manifest.model_dump(mode="json"),
+            }
+        finally:
+            os.unlink(db_path)

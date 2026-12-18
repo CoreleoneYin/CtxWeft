@@ -134,6 +134,12 @@ def main(argv: list[str] | None = None) -> None:
                 "total_tokens": r["run"].get("total_tokens"),
                 "fold_tokens": r["run"].get("fold_tokens"),
                 "pipeline_tokens": r["run"].get("pipeline_tokens"),
+                "restore_ok": all(
+                    x.get("ok") for x in (r["run"].get("restore_reports") or [])
+                )
+                if r["run"].get("restore_reports")
+                else None,
+                "gate_decisions": r["run"].get("gate_decisions"),
             }
             for r in results
         ],

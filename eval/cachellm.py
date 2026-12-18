@@ -37,8 +37,9 @@ class CachedLLM:
             raw = json.loads(CACHE_PATH.read_text(encoding="utf-8"))
         self.cache: dict[str, dict] = {}
         for k, v in raw.items():
-            # 兼容旧格式（值为纯文本字符串）
-            self.cache[k] = v if isinstance(v, dict) else {"text": v, "tokens": 0}
+            # 旧格式（值为纯文本、无成本信息）视为无效——不复用，避免低估成本
+            if isinstance(v, dict) and "tokens" in v:
+                self.cache[k] = {"text": v["text"], "tokens": v["tokens"]}
 
     def _save(self) -> None:
         CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)

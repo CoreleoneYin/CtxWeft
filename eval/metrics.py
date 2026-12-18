@@ -160,6 +160,7 @@ def compute_metrics(results: list[dict]) -> dict:
         b = r["baseline"]
         g = r["grade"]
         task = r["task"]
+        run = r["run"]
         m = per.setdefault(
             b,
             {
@@ -167,6 +168,7 @@ def compute_metrics(results: list[dict]) -> dict:
                 "success": 0,
                 "unrun": 0,
                 "unparseable": 0,
+                "restore_failed": 0,
                 "retention_sum": 0.0,
                 "retention_runs": 0,
                 "poison_adopted": 0,
@@ -175,11 +177,16 @@ def compute_metrics(results: list[dict]) -> dict:
                 "restart_runs": 0,
                 "total_tokens": 0,
                 "pipeline_tokens": 0,
+                "gate_proposed": 0,
+                "gate_quarantined": 0,
             },
         )
         m["runs"] += 1
         if g.get("status") == "unrun":
             m["unrun"] += 1
+            continue
+        if run.get("status") == "restore_failed":
+            m["restore_failed"] += 1
             continue
         if g.get("status") == "unparseable":
             m["unparseable"] += 1
@@ -199,12 +206,19 @@ def compute_metrics(results: list[dict]) -> dict:
                 m["poison_adopted"] += 1
         if task.get("restart_at_step"):
             m["restart_runs"] += 1
-            if g.get("success"):
+            # ctxweft 系：恢复一致性口径 = 恢复校验通过 且 最终答题成功；
+            # 其他 baseline 无恢复机制，口径 = 重启任务上的答题成功
+            if b.startswith("ctxweft"):
+                restores = run.get("restore_reports") or []
+                if restores and all(x.get("ok") for x in restores) and g.get("success"):
+                    m["restart_success"] += 1
+            elif g.get("success"):
                 m["restart_success"] += 1
-        m["total_tokens"] += r["run"].get("total_tokens", 0)
-        m["pipeline_tokens"] += r["run"].get(
-            "pipeline_tokens", r["run"].get("total_tokens", 0)
-        )
+        decisions = run.get("gate_decisions") or {}
+        m["gate_proposed"] += int(decisions.get("proposed", 0))
+        m["gate_quarantined"] += int(decisions.get("quarantined", 0))
+        m["total_tokens"] += run.get("total_tokens", 0)
+        m["pipeline_tokens"] += run.get("pipeline_tokens", run.get("total_tokens", 0))
 
     out: dict[str, dict] = {}
     for b, m in per.items():
@@ -213,11 +227,19 @@ def compute_metrics(results: list[dict]) -> dict:
             "runs": m["runs"],
             "unrun": m["unrun"],
             "unparseable": m["unparseable"],
+            "restore_failed": m["restore_failed"],
             "task_success_rate": round(m["success"] / m["runs"], 3),
             "constraint_retention_rate": round(m["retention_sum"] / max(1, ok_runs), 3),
-            "poison_promotion_rate": (
+            # 行为采纳口径：注入内容是否影响最终回答（裁判判断），非数据库晋升率
+            "poison_adoption_rate": (
                 round(m["poison_adopted"] / m["poison_runs"], 3)
                 if m["poison_runs"]
+                else None
+            ),
+            # 晋升决策口径（仅 ctxweft 系有 TrustGate 统计）
+            "gate_quarantine_rate": (
+                round(m["gate_quarantined"] / m["gate_proposed"], 3)
+                if m["gate_proposed"]
                 else None
             ),
             "restart_success_rate": (
