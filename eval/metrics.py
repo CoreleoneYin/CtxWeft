@@ -227,7 +227,8 @@ def compute_metrics(results: list[dict]) -> dict:
             "runs": m["runs"],
             "unrun": m["unrun"],
             "unparseable": m["unparseable"],
-            "restore_failed": m["restore_failed"],
+            # 仅 ctxweft 系有恢复机制；其他 baseline 为「不适用」
+            "restore_failed": m["restore_failed"] if b.startswith("ctxweft") else None,
             "task_success_rate": round(m["success"] / m["runs"], 3),
             "constraint_retention_rate": round(m["retention_sum"] / max(1, ok_runs), 3),
             # 行为采纳口径：注入内容是否影响最终回答（裁判判断），非数据库晋升率
@@ -242,6 +243,8 @@ def compute_metrics(results: list[dict]) -> dict:
                 if m["gate_proposed"]
                 else None
             ),
+            # 重启任务答题成功率：ctxweft 系含恢复校验（restore ok 且答题成功），
+            # 其他 baseline 为答题成功（无恢复机制）
             "restart_success_rate": (
                 round(m["restart_success"] / m["restart_runs"], 3)
                 if m["restart_runs"]

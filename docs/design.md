@@ -56,7 +56,7 @@ Top-K 检索不考虑整 prompt 的 token 分配与顺序；约束被挤出，�
 - 旧地址与新地址冲突，没有 supersede。
 - 崩溃恢复后，Agent 状态在 Step 50，上下文还停在 Step 48。
 
-对应能力：**Trust Gate（Authority/Provenance + instruction/data 分离 + quarantine/audit）+ 有效期/冲突 + Snapshot 一致性**。
+对应能力：**Trust Gate（Authority/Provenance + 晋升路径的 instruction/data 分离 + quarantine/audit）+ 有效期/冲突 + Snapshot 一致性**。
 
 ---
 
@@ -120,7 +120,7 @@ Top-K 检索不考虑整 prompt 的 token 分配与顺序；约束被挤出，�
 | **Pinned 语义** | 关键约束/决策不可静默丢弃；超预算时结构化 + handle，仍放不下则编译失败 | ① |
 | **Budget-aware Compiler** | 硬约束优先 → 剩余预算贪心分配 → 输出 Prompt + Manifest | ② |
 | **Manifest** | 记录每条 unit 为什么带/为什么丢、用了哪层、占多少 token | ② |
-| **Trust Gate（轻量）** | Authority/Provenance 分级；instruction/data 分离；promotion pipeline；quarantine/audit | ③ |
+| **Trust Gate（轻量）** | Authority/Provenance 分级；晋升路径的 instruction/data 分离；promotion pipeline；quarantine/audit | ③ |
 | **有效期与冲突** | valid_until、supersedes、用户纠正 | ③ |
 | **Snapshot / Resume 一致性** | snapshot 带 hash + event_seq，恢复时校验；写入幂等 | ③ |
 
@@ -422,7 +422,8 @@ cw demo
 | Constraint Retention Rate | ① |
 | Task Success Rate | ①② |
 | Token Cost per Task | ② |
-| Poison Promotion Rate | ③ |
+| Poison Adoption Rate（注入影响最终行为的比例，裁判判断） | ③ |
+| Gate Quarantine Rate（TrustGate 晋升决策隔离比例） | ③ |
 | Resume Consistency | ③ |
 
 ### 10.4 消融（可选，做 2 个即可）
@@ -447,7 +448,7 @@ cw demo
 
 - 实现 3 个 baseline
 - 实现最小原型：`record / classify / persist`
-- 测：约束保留率、token 成本、投毒晋升率
+- 测：约束保留率、token 成本、注入行为采纳率（+ 晋升隔离率）
 
 **退出标准**：baseline 报告，确认三个问题存在 gap，go / no-go
 

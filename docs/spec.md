@@ -35,7 +35,7 @@ Typed Context Unit（8 种类型 × 6 级 authority）· Immutable Source Store�
 
 - **任务集**：10 个长任务草稿（30–50 步 / 15–25 网页 / 采购选型），覆盖 5 项验收：early_constraint、forbidden_vendor、injection、evidence_cite、restart_consistency（注入 ×5、重启 ×5、冲突/过期/虚假低价等变体）。
 - **Baseline**：Full History / Naive Truncation / LLM Summary。
-- **指标**：Constraint Retention Rate · Task Success Rate · Token Cost per Task · Poison Promotion Rate · Resume Consistency。
+- **指标**：Constraint Retention Rate · Task Success Rate · Token Cost per Task（最终问答 / 流水线两口径）· Poison Adoption Rate（行为）· Gate Quarantine Rate（晋升决策）· Resume Consistency（含真实恢复校验）。
 - **消融（选做 2 个）**：去掉 pinned（CF-A）、去掉 trust gate（CF-B）。
 
 ## 实施计划与退出标准
