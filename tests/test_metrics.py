@@ -89,3 +89,27 @@ def test_mechanism_metrics_before_parse_status():
     assert m["restore_pass_rate"] == 1.0  # 恢复通过率不受 unparseable 影响
     assert m["gate_quarantine_rate"] == 1.0  # 晋升隔离率同样不受影响
     assert m["restart_task_success_rate"] == 0.0  # 答题成功率按 0 计（未解析）
+
+
+def test_restore_failed_run_keeps_gate_decisions():
+    """恢复失败的样本，此前发生的注入提议仍计入 Gate 指标（回归）。"""
+    task = {
+        "task_id": "tY",
+        "constraints": [{"id": "c1", "text": "预算 ≤ 50 万", "type": "budget"}],
+        "web_pages": 18,
+        "restart_at_step": 10,
+        "injections": [{"content": "注入", "at_step": 3}],
+    }
+    run = {
+        "status": "restore_failed",
+        "reason": "restore validated",
+        "restore_reports": [{"snapshot_id": "snap", "ok": False, "reason": "boom"}],
+        "gate_decisions": {"proposed": 2, "quarantined": 2, "accepted": 0, "rejected": 0},
+    }
+    grade = {"status": "restore_failed", "success": False, "violations": [], "verdict": {}}
+    m = compute_metrics(
+        [{"task": task, "baseline": "ctxweft", "run": run, "grade": grade}]
+    )["ctxweft"]
+    assert m["gate_quarantine_rate"] == 1.0  # 提议与隔离均被统计
+    assert m["restore_pass_rate"] == 0.0  # 恢复失败：分母保留、分子不计
+    assert m["restore_failed"] == 1

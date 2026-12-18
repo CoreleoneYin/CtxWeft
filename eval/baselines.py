@@ -214,6 +214,8 @@ class CtxWeftBaseline:
                             "status": "restore_failed",
                             "reason": report.reason,
                             "restore_reports": restore_reports,
+                            # 注入提议若发生在恢复失败之前，仍需计入 Gate 指标
+                            "gate_decisions": gate_decisions,
                         }
                     continue
                 if kind == "task":
