@@ -348,8 +348,9 @@ class Store:
     def save_source(self, source: Source) -> None:
         """保存抓取源注册信息。
 
-        v1 预留：业务路径尚未接线（无抓取流程，provenance 由 unit 的
-        source_ref + authority 承载）；Source 实体用于 v2 的抓取溯源。
+        v1 预留：业务路径尚未接线（无抓取流程），unit 的来源信息由
+        source_ref + authority 承载——**两者均为调用方声明的标签，
+        未经独立验证**；Source 实体用于 v2 的抓取溯源。
         """
         self._conn.execute(
             "INSERT OR REPLACE INTO sources(id, type, uri, fetched_at, content_hash,"

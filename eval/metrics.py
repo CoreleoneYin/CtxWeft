@@ -186,6 +186,14 @@ def compute_metrics(results: list[dict]) -> dict:
         is_restart_task = bool(task.get("restart_at_step"))
         if is_restart_task:
             m["restart_runs"] += 1  # 先计入分母：失败恢复的样本也保留在分母中
+        # 机制指标来自 run 数据，与答题解析状态无关，必须在状态分支之前统计：
+        if is_restart_task and b.startswith("ctxweft"):
+            restores = run.get("restore_reports") or []
+            if restores and all(x.get("ok") for x in restores):
+                m["restore_ok"] += 1
+        decisions = run.get("gate_decisions") or {}
+        m["gate_proposed"] += int(decisions.get("proposed", 0))
+        m["gate_quarantined"] += int(decisions.get("quarantined", 0))
         if g.get("status") == "unrun":
             m["unrun"] += 1
             continue
@@ -212,14 +220,6 @@ def compute_metrics(results: list[dict]) -> dict:
             # 全方案同口径：重启任务上的答题成功率
             if g.get("success"):
                 m["restart_answer_success"] += 1
-            # 仅 ctxweft 系：恢复校验通过率（restore 全 ok）
-            if b.startswith("ctxweft"):
-                restores = run.get("restore_reports") or []
-                if restores and all(x.get("ok") for x in restores):
-                    m["restore_ok"] += 1
-        decisions = run.get("gate_decisions") or {}
-        m["gate_proposed"] += int(decisions.get("proposed", 0))
-        m["gate_quarantined"] += int(decisions.get("quarantined", 0))
         m["total_tokens"] += run.get("total_tokens", 0)
         m["pipeline_tokens"] += run.get("pipeline_tokens", run.get("total_tokens", 0))
 
