@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -38,7 +39,11 @@ _SYSTEM = (
 def main() -> None:
     parser = argparse.ArgumentParser(description="CtxWeft 参考采购 Agent")
     parser.add_argument("--task", default="t04", help="任务 id（eval/tasks.jsonl）")
-    parser.add_argument("--store", default=":memory:", help="SQLite 路径（默认内存）")
+    parser.add_argument(
+        "--store",
+        default=str(Path(tempfile.gettempdir()) / "ctxweft_demo.db"),
+        help="SQLite 路径（重启任务需要文件库，默认临时文件）",
+    )
     parser.add_argument("--budget", type=int, default=3000, help="编译 token 预算")
     args = parser.parse_args()
 
@@ -61,10 +66,23 @@ def main() -> None:
     for item in stream:
         kind = item["kind"]
         if kind == "restart":
+            # 真实重启：拍快照 → 关闭数据库连接 → 重新打开（模拟进程崩溃后恢复）
             snap = snapshotter.take(run_id)
-            print(f"[步骤 {item['step']}] 服务重启 → 快照 {snap.snapshot_id}（seq={snap.last_event_seq}）")
+            print(
+                f"[步骤 {item['step']}] 服务重启（关闭并重开数据库连接）\n"
+                f"    → 崩溃前快照 {snap.snapshot_id}（seq={snap.last_event_seq}）"
+            )
+            store.close()
+            store = Store(args.store)
+            gate = TrustGate(store)
+            folder = Folder(store, llm=llm)
+            compiler = Compiler(store, folder)
+            snapshotter = Snapshotter(store)
             report = snapshotter.restore(run_id, snap.snapshot_id)
-            print(f"    → 恢复校验：ok={report.ok}（{report.reason}）")
+            print(
+                f"    → 恢复校验：ok={report.ok}（{report.reason}，"
+                f"当前事件序 {report.current_event_seq}）"
+            )
             continue
         if kind == "task":
             final_q = str(item["text"])

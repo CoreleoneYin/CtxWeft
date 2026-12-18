@@ -99,3 +99,25 @@ def test_restore_manifest_hash_mismatch(tmp_path):
         # sb 的事件序 = 快照事件序 → 通过事件序校验，但 manifest 缺失 → 失败
         r = Snapshotter(sb).restore("r", snap.snapshot_id)
         assert not r.ok and "manifest" in r.reason
+
+
+def test_reopen_and_recompile_consistent(tmp_path):
+    """真实重启恢复：快照 → 关闭库 → 重开 → restore → 重编译 → 产物一致。"""
+    path = tmp_path / "c.db"
+    with Store(path) as s:
+        s.record(make_unit(), "预算≤50万")
+        Compiler(s, Folder(s)).compile("r", goal="g", budget_tokens=10000)
+        snap = Snapshotter(s).take("r")
+    # 模拟进程重启：重新打开数据库文件
+    with Store(path) as s2:
+        report = Snapshotter(s2).restore("r", snap.snapshot_id)
+        assert report.ok and report.current_event_seq >= snap.last_event_seq
+        before = s2.last_manifest("r")
+        assert before is not None
+        # 无 LLM 折叠需求（pinned/短内容 L0），重编译产物应与崩溃前一致
+        Compiler(s2, Folder(s2)).compile("r", goal="g", budget_tokens=10000)
+        after = s2.last_manifest("r")
+        assert after is not None
+        assert after.model_dump(exclude={"compiled_at", "hash"}) == before.model_dump(
+            exclude={"compiled_at", "hash"}
+        )
