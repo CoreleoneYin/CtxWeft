@@ -84,3 +84,12 @@ def test_facade_rejects_unknown_type():
     ctx = CtxWeft(store=":memory:", run_id="r")
     with pytest.raises(ValueError):
         ctx.record(type="bogus", content="x")
+
+
+def test_record_idempotent_returns_stored_metadata():
+    """同内容重复 record：返回 store 中已有记录的元数据（而非本次构造对象）。"""
+    ctx = CtxWeft(store=":memory:", run_id="r", llm=StubLLM())
+    first = ctx.record(type="constraint", content="预算≤50万", pinned=True)
+    second = ctx.record(type="constraint", content="预算≤50万", pinned=False)
+    assert second.id == first.id
+    assert second.pinned is True  # 以首次存储为准，调用方看到的元数据与实际编译一致

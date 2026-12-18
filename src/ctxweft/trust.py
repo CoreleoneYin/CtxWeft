@@ -106,7 +106,7 @@ class TrustGate:
             )
             self.store.record(unit, content)
             if status == "accepted" and supersedes:
-                self.store.supersede(supersedes, by_unit_id=unit.id)
+                self.store.supersede(supersedes, by_unit_id=unit.id, run_id=run_id)
 
         audit_seq = self._audit(
             run_id=run_id,

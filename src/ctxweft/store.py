@@ -302,10 +302,27 @@ class Store:
         assert unit is not None
         return unit
 
-    def supersede(self, unit_id: str, by_unit_id: str | None = None) -> ContextUnit:
-        """标记被取代（status=SUPERSEDED，事件留痕）。"""
-        if self.get_unit(unit_id) is None:
+    def supersede(
+        self, unit_id: str, by_unit_id: str | None = None, run_id: str | None = None
+    ) -> ContextUnit:
+        """标记被取代（status=SUPERSEDED，事件留痕）。
+
+        校验：unit 存在；若给出 run_id 则必须匹配（跨 run 不允许 supersede）；
+        若给出 by_unit_id 则两 unit 必须同 run。
+        """
+        unit = self.get_unit(unit_id)
+        if unit is None:
             raise KeyError(f"unknown unit: {unit_id}")
+        if run_id is not None and unit.run_id != run_id:
+            raise ValueError(f"unit {unit_id} belongs to {unit.run_id}, not {run_id}")
+        if by_unit_id is not None:
+            by_unit = self.get_unit(by_unit_id)
+            if by_unit is None:
+                raise KeyError(f"unknown unit: {by_unit_id}")
+            if by_unit.run_id != unit.run_id:
+                raise ValueError(
+                    f"cannot supersede across runs: {unit_id}({unit.run_id}) <- {by_unit_id}({by_unit.run_id})"
+                )
         try:
             self._conn.execute("BEGIN")
             self._append_event(
@@ -318,9 +335,9 @@ class Store:
         except Exception:
             self._conn.rollback()
             raise
-        unit = self.get_unit(unit_id)
-        assert unit is not None
-        return unit
+        new_unit = self.get_unit(unit_id)
+        assert new_unit is not None
+        return new_unit
 
     # -- source -----------------------------------------------------------
 

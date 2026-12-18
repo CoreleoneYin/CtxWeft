@@ -69,7 +69,11 @@ class CtxWeft:
         pinned: bool = False,
         priority: int = 0,
     ) -> ContextUnit:
-        """记录一个 Typed Context Unit（原文只追加、不覆盖）。"""
+        """记录一个 Typed Context Unit（原文只追加、不覆盖）。
+
+        幂等：同内容重复 record 返回 store 中已存在的 unit——调用方拿到的
+        元数据与实际参与编译的记录保持一致。
+        """
         content_hash = digest(content)
         hex_part = content_hash.split(":", 1)[1]
         unit_id = f"{self.run_id}_{hex_part[:12]}"
@@ -85,8 +89,8 @@ class CtxWeft:
             priority=priority,
             token_count=count_tokens(content),
         )
-        self.store.record(unit, content)
-        return unit
+        stored, _ = self.store.record(unit, content)
+        return stored
 
     # -- 编译 / 展开 ------------------------------------------------------
 

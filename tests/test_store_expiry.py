@@ -44,6 +44,28 @@ def test_supersede_sets_status(tmp_path):
         assert [x.id for x in s.list_active_units("run_001")] == ["u_002"]
 
 
+def test_supersede_rejects_cross_run(tmp_path):
+    import pytest
+
+    with Store(tmp_path / "c.db") as s:
+        s.record(make_unit(unit_id="u_a", run_id="ra"), "内容A")
+        s.record(make_unit(unit_id="u_b", run_id="rb"), "内容B")
+        with pytest.raises(ValueError):
+            s.supersede("u_a", by_unit_id="u_b")
+        with pytest.raises(ValueError):
+            s.supersede("u_a", run_id="other")
+        # 未受影响
+        assert s.get_unit("u_a").status is UnitStatus.ACTIVE  # type: ignore[union-attr]
+
+
+def test_supersede_run_id_check_ok(tmp_path):
+    with Store(tmp_path / "c.db") as s:
+        s.record(make_unit(), "内容A")
+        s.record(make_unit(unit_id="u_002", content="内容B"), "内容B")
+        u = s.supersede("u_001", by_unit_id="u_002", run_id="run_001")
+        assert u.status is UnitStatus.SUPERSEDED
+
+
 def test_active_units_filters_expired_window(tmp_path):
     with Store(tmp_path / "c.db") as s:
         s.record(make_unit(), "内容A")

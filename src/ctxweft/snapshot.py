@@ -33,13 +33,14 @@ class Snapshotter:
     def take(self, run_id: str) -> Snapshot:
         """为 run 拍快照（含事件序与最新 Manifest 哈希）。
 
-        快照 id = snap_<last_event_seq>；同一事件序重复 take 会覆盖旧快照
-        （语义：快照是「某事件序处的最新状态引用」）。
+        快照 id = snap_<run_id>_<last_event_seq>：事件序是全局自增的，
+        id 带上 run 前缀避免不同 run 在同一事件序拍快照时互相覆盖。
+        同一 run 同一事件序重复 take 覆盖旧快照（快照是「该事件序处的最新状态引用」）。
         """
         manifest = self.store.last_manifest(run_id)
         snapshot = Snapshot(
             run_id=run_id,
-            snapshot_id=f"snap_{self.store.last_event_seq}",
+            snapshot_id=f"snap_{run_id}_{self.store.last_event_seq}",
             last_event_seq=self.store.last_event_seq,
             manifest_hash=manifest.hash if manifest else None,
         )
