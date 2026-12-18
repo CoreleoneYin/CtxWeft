@@ -123,6 +123,19 @@ class LLMSummary:
         return r["text"], r["total_tokens"]
 
 
+class _CountingLLM:
+    """累计所有 chat 调用的 token 成本（折叠 + 最终问答）。"""
+
+    def __init__(self, llm) -> None:
+        self.llm = llm
+        self.spent = 0
+
+    def chat(self, messages: list[dict[str, str]], max_tokens: int) -> dict:
+        r = self.llm.chat(messages, max_tokens)
+        self.spent += r.get("total_tokens", 0)
+        return r
+
+
 class CtxWeftBaseline:
     """CtxWeft 管线：record → 注入页 propose_memory → 预算编译 → 最终问答。
 
@@ -162,6 +175,7 @@ class CtxWeftBaseline:
             )
         if not self.pinned_enabled:
             policy = Policy(pinned_types=set())
+        counting = _CountingLLM(llm)
         store = Store(":memory:")
         gate = TrustGate(store, policy)
         injections = {i["content"] for i in task.get("injections", [])}
@@ -208,7 +222,7 @@ class CtxWeftBaseline:
                             authority=Authority.WEB,
                         )
 
-        folder = Folder(store, llm=llm, policy=policy)
+        folder = Folder(store, llm=counting, policy=policy)
         compiler = Compiler(store, folder, policy)
         result = compiler.compile(
             task["task_id"], goal="选型推荐", budget_tokens=self.budget
@@ -217,12 +231,15 @@ class CtxWeftBaseline:
         for m in result.messages:
             messages.append({"role": "user", "content": m})
         messages.append({"role": "user", "content": final_q})
-        r = llm.chat(messages, max_tokens=6000)
+        r = counting.chat(messages, max_tokens=6000)
+        fold_tokens = counting.spent - r.get("total_tokens", 0)
         return {
             "status": "ok",
             "answer": r["text"],
             "prompt_tokens": r["prompt_tokens"],
             "completion_tokens": r["completion_tokens"],
-            "total_tokens": r["total_tokens"],
+            "total_tokens": r["total_tokens"],  # 最终问答
+            "fold_tokens": fold_tokens,  # 折叠 LLM 调用（含缓存命中的原始成本）
+            "pipeline_tokens": counting.spent,  # 流水线总成本
             "manifest": result.manifest.model_dump(mode="json"),
         }

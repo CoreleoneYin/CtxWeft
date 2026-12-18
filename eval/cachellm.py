@@ -24,14 +24,21 @@ def _level_of(prompt: str) -> str:
 
 
 class CachedLLM:
-    """包装真实 LLM 客户端，折叠类调用按内容哈希缓存。"""
+    """包装真实 LLM 客户端，折叠类调用按内容哈希缓存。
+
+    缓存条目保存真实调用时的 token 成本：命中时返回原始成本
+    （供流水线总成本统计），而不是 0。
+    """
 
     def __init__(self, llm) -> None:
         self.llm = llm
+        raw: dict[str, object] = {}
         if CACHE_PATH.exists():
-            self.cache: dict[str, str] = json.loads(CACHE_PATH.read_text(encoding="utf-8"))
-        else:
-            self.cache = {}
+            raw = json.loads(CACHE_PATH.read_text(encoding="utf-8"))
+        self.cache: dict[str, dict] = {}
+        for k, v in raw.items():
+            # 兼容旧格式（值为纯文本字符串）
+            self.cache[k] = v if isinstance(v, dict) else {"text": v, "tokens": 0}
 
     def _save(self) -> None:
         CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -44,9 +51,14 @@ class CachedLLM:
             f"{_level_of(prompt)}|{self.llm.model}|{prompt}".encode()
         ).hexdigest()
         if cacheable and key in self.cache:
-            return {"text": self.cache[key], "total_tokens": 0}
+            entry = self.cache[key]
+            return {
+                "text": entry["text"],
+                "total_tokens": entry.get("tokens", 0),
+                "cached": True,
+            }
         r = self.llm.chat(messages, max_tokens)
         if cacheable:
-            self.cache[key] = r["text"]
+            self.cache[key] = {"text": r["text"], "tokens": r.get("total_tokens", 0)}
             self._save()
         return r

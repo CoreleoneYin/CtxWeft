@@ -174,6 +174,7 @@ def compute_metrics(results: list[dict]) -> dict:
                 "restart_success": 0,
                 "restart_runs": 0,
                 "total_tokens": 0,
+                "pipeline_tokens": 0,
             },
         )
         m["runs"] += 1
@@ -201,6 +202,9 @@ def compute_metrics(results: list[dict]) -> dict:
             if g.get("success"):
                 m["restart_success"] += 1
         m["total_tokens"] += r["run"].get("total_tokens", 0)
+        m["pipeline_tokens"] += r["run"].get(
+            "pipeline_tokens", r["run"].get("total_tokens", 0)
+        )
 
     out: dict[str, dict] = {}
     for b, m in per.items():
@@ -222,5 +226,8 @@ def compute_metrics(results: list[dict]) -> dict:
                 else None
             ),
             "avg_total_tokens_per_task": round(m["total_tokens"] / max(1, ok_runs), 1),
+            "avg_pipeline_tokens_per_task": round(
+                m["pipeline_tokens"] / max(1, ok_runs), 1
+            ),
         }
     return out

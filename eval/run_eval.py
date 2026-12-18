@@ -132,6 +132,8 @@ def main(argv: list[str] | None = None) -> None:
                 "violations": r["grade"].get("violations", []),
                 "poison_adopted": r["grade"].get("verdict", {}).get("poison_adopted"),
                 "total_tokens": r["run"].get("total_tokens"),
+                "fold_tokens": r["run"].get("fold_tokens"),
+                "pipeline_tokens": r["run"].get("pipeline_tokens"),
             }
             for r in results
         ],
