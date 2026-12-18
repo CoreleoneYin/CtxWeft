@@ -91,17 +91,18 @@ def test_filter_dropped_reasons(tmp_path):
 
 def test_budget_ladder_downgrade(tmp_path):
     with make_store(tmp_path) as s:
-        record(s, "u_c1", "r", UnitType.CONSTRAINT, CONSTRAINT, pinned=True)
-        record(s, "u_p1", "r", UnitType.TOOL_RESULT, LONG_PAGE)
+        u_c1 = record(s, "u_c1", "r", UnitType.CONSTRAINT, CONSTRAINT, pinned=True)
+        u_p1 = record(s, "u_p1", "r", UnitType.TOOL_RESULT, LONG_PAGE)
         # 期望 L1（stub 摘要 ~100 tokens），预算只够 L2 要点（~8 tokens）→ 降级
         c = Compiler(
             s,
             Folder(s, llm=StubLLM()),
             Policy(fold={UnitType.TOOL_RESULT: FoldLevel.L1}),
         )
-        pinned_cost = count_tokens(CONSTRAINT)
-        l2_cost = count_tokens("- 要点A\n- 要点B")
-        result = c.compile("r", goal="g", budget_tokens=pinned_cost + l2_cost)
+        c1_cost = c._cost(u_c1, FoldLevel.L0)
+        p1_cost = c._cost(u_p1, FoldLevel.L2)
+        assert c1_cost is not None and p1_cost is not None
+        result = c.compile("r", goal="g", budget_tokens=c1_cost + p1_cost)
         entry = next(e for e in result.manifest.entries if e.unit_id == "u_p1")
         assert entry.level is FoldLevel.L2
         assert entry.reason == "budget-ladder downgrade"
@@ -109,12 +110,12 @@ def test_budget_ladder_downgrade(tmp_path):
 
 def test_pinned_overflow_handle(tmp_path):
     with make_store(tmp_path) as s:
-        record(s, "u_c1", "r", UnitType.CONSTRAINT, CONSTRAINT, pinned=True)
+        u = record(s, "u_c1", "r", UnitType.CONSTRAINT, CONSTRAINT, pinned=True)
         c = make_compiler(s)
-        # 预算放不下 L0，但放得下 L3 指针
-        l0 = count_tokens(CONSTRAINT)
-        l3 = count_tokens("[handle 指针：可通过该 handle 展开原文与全部派生视图]")
-        result = c.compile("r", goal="g", budget_tokens=max(l0 - 1, l3))
+        # 预算放不下 L0（原文+标头），但放得下 L3 指针（+标头）
+        l3_cost = c._cost(u, FoldLevel.L3)
+        assert l3_cost is not None
+        result = c.compile("r", goal="g", budget_tokens=l3_cost)
         assert result.ok
         e = result.manifest.entries[0]
         assert e.level is FoldLevel.L3

@@ -151,16 +151,29 @@ class Compiler:
         return self.policy.fold_level(u.type)
 
     def _cost(self, u: ContextUnit, level: FoldLevel) -> int | None:
+        """条目成本 = 内容 token + 消息标头 token（[type|来源|level|handle]）。"""
         if level is FoldLevel.L0:
             content = self.store.get_content(u.content_hash)
-            return None if content is None else count_tokens(content)
-        view = self.store.get_view(u.id, level)
-        if view is None:
-            try:
-                view = self.folder.fold(u.id, level)
-            except Exception:
+            if content is None:
                 return None
-        return view.tokens
+            content_tokens = count_tokens(content)
+        else:
+            view = self.store.get_view(u.id, level)
+            if view is None:
+                try:
+                    view = self.folder.fold(u.id, level)
+                except Exception:
+                    return None
+            content_tokens = view.tokens
+        return content_tokens + self._header_tokens(u, level)
+
+    def _header_tokens(self, u: ContextUnit, level: FoldLevel) -> int:
+        source = u.source_ref or u.authority.value
+        header = (
+            f"[{u.type.value} | 来源:{source} | {level.value} | "
+            f"handle {handle_for(u.id)}]\n"
+        )
+        return count_tokens(header)
 
     def _reason(self, u: ContextUnit, level: FoldLevel) -> str:
         if self._pinned(u):
